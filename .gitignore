@@ -1,0 +1,8 @@
+# never commit private / secret files
+portfolio_report.html
+*.env
+.env
+.kite_token*
+data/
+out/
+__pycache__/
