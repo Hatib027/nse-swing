@@ -1,4 +1,4 @@
-<!-- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -722,7 +722,7 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>NSE Swing Dashboard</h1>
+        <h1>NSE Swing Dashboard Heloo</h1>
         <div class="sub" id="sub"></div>
       </div>
       <div class="sub">Auto-updated every trading evening. <a href="/api/portfolio"
@@ -777,7 +777,7 @@
     const $ = s => document.querySelector(s), pct = (x, d = 1) => (x * 100).toFixed(d) + '%', n2 = x => (+x).toFixed(2);
     const cls = x => x >= 0 ? 'up' : 'dn';
     const TABS = {
-      swing_report: { t: 'AI Swing Report', d: 'Rule-based report: setup type, 100-point score, entry zone, technical stop, targets with their basis, risk/reward, holding window and what would invalidate the trade. No fundamentals or news are checked.', c: [] },
+      swing_report: {t: 'AI Swing Report', d: 'Rule-based report: setup type, 100-point score, entry zone, technical stop, targets with their basis, risk/reward, holding window and what would invalidate the trade. No fundamentals or news are checked.', c: []},
       top5_overall: {
         t: 'Top 5 overall', d: 'Up to 5 picks, max 2 per sector; non-hype, trend ≥ 60, safety ≥ 66. SWING first; SAFE only in a LEADING sector with Whale ≥ 65. Sectors must be LEADING/IMPROVING (gate lifts above 60% breadth). Breadth 40–55%: LEADING + SWING + Whale ≥ 60 at half risk. Below 40%: no picks.',
         c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['pick_type', 'Type', 'l'], ['entry', 'Buy near', n2], ['stop', 'Stop loss', n2], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['risk_pct', 'Risk %', n2], ['qty', 'Qty', x => x], ['whale_score', 'Whale', x => x], ['composite', 'Score', x => x]]
@@ -834,9 +834,9 @@
       const sch = [[18, 7], [18, 37], [19, 17], [20, 23], [22, 11]]; let nx = null;
       for (let k = 0; k < 8 && !nx; k++) {
         const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + k)); if (day.getUTCDay() % 6 == 0) continue;
-        for (const [h, mi] of sch) { const c = new Date(day.getTime() + h * 36e5 + mi * 6e4); if (c > now) { nx = c; break } }
+        for (const [h, mi] of sch) {const c = new Date(day.getTime() + h * 36e5 + mi * 6e4); if (c > now) {nx = c; break} }
       }
-      const next = nx ? `${nx.getUTCDate()}-${nx.toLocaleString('en', { month: 'short', timeZone: 'UTC' })} ${pad(nx.getUTCHours())}:${pad(nx.getUTCMinutes())} IST` : '';
+      const next = nx ? `${nx.getUTCDate()}-${nx.toLocaleString('en', {month: 'short', timeZone: 'UTC'})} ${pad(nx.getUTCHours())}:${pad(nx.getUTCMinutes())} IST` : '';
       const w = (m.warnings || []).length ? ` · ⚠ ${m.warnings.length} warning(s): ${m.warnings[0]}` : '';
       const info = `Last run ${m.generated} · ${m.sessions} sessions loaded · ${m.deals_used} bulk/block deals${w} · next run ${next}`;
       if (lag === 0) return ['#0f9d58', 'LIVE · up to date', 'Latest session ' + m.asof + (m.new_session ? ' (new today)' : ''), info];
@@ -845,7 +845,7 @@
     }
 
     let tab = 'swing_report', sortKey = null, sortDir = -1;
-    const load = k => { try { return localStorage.getItem(k) } catch (e) { return null } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } };
+    const load = k => {try {return localStorage.getItem(k)} catch (e) {return null} }, save = (k, v) => {try {localStorage.setItem(k, v)} catch (e) { } };
     let ACCT = +load('acct') || 0, RISK = +load('risk') || 0, HIDE = load('hide0') === '1';
     const regimeOf = b => b >= 55 ? 'BULLISH' : b >= 40 ? 'CHOPPY' : 'RISK_OFF';
     const acct = () => ACCT || D.meta.account || 16000, risk = () => RISK || D.meta.max_risk_pct || 1.5;
@@ -855,9 +855,9 @@
       return d > 0 ? Math.floor(Math.min(acct() * risk() / 100 * half / d, acct() * .30 / buy)) : 0
     }
 
-    for (const [id, f] of [['acct', v => ACCT = +v], ['risk', v => RISK = +v]]) $('#' + id).onchange = e => { const v = Math.max(0, +e.target.value); f(v); save(id, v); render() };
-    $('#hide0').onchange = e => { HIDE = e.target.checked; save('hide0', HIDE ? '1' : '0'); render() };
-    const STATUS = { published: '✔ Today\'s data published', not_published: '⏳ Not published by NSE (or market holiday)', download_failed: '✖ Download failed', no_session: 'Weekend, no session' };
+    for (const [id, f] of [['acct', v => ACCT = +v], ['risk', v => RISK = +v]]) $('#' + id).onchange = e => {const v = Math.max(0, +e.target.value); f(v); save(id, v); render()};
+    $('#hide0').onchange = e => {HIDE = e.target.checked; save('hide0', HIDE ? '1' : '0'); render()};
+    const STATUS = {published: '✔ Today\'s data published', not_published: '⏳ Not published by NSE (or market holiday)', download_failed: '✖ Download failed', no_session: 'Weekend, no session'};
 
     function drawHistory(m) {
       const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10), s = m.today_status;
@@ -868,30 +868,30 @@
 
     const WF = 'https://github.com/Hatib027/nse-swing/actions/workflows/daily.yml';
     const say = t => $('#runmsg').innerHTML = t + ` <a href="${WF}" target="_blank" rel="noopener" style="color:var(--b)">Open on GitHub</a>`;
-    function forgetToken() { try { localStorage.removeItem('ghtoken') } catch (e) { } say('Token removed from this browser.') }
+    function forgetToken() {try {localStorage.removeItem('ghtoken')} catch (e) { } say('Token removed from this browser.')}
 
     async function runBot() {
-      let t = null; try { t = localStorage.getItem('ghtoken') } catch (e) { }
+      let t = null; try {t = localStorage.getItem('ghtoken')} catch (e) { }
       t = t || (prompt('Paste a fine-grained GitHub token (only this repo, Actions: read and write). It is saved in this browser only.') || '').trim();
       if (!t) return say('No token entered.');
       say('Starting…');
       try {
-        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily.yml/dispatches`, { method: 'POST', headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'master' }) });
-        if (a.status === 401 || a.status === 403 || a.status === 404) { forgetToken(); return say(`GitHub refused the token (HTTP ${a.status}).`) }
+        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily.yml/dispatches`, {method: 'POST', headers: {Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json'}, body: JSON.stringify({ref: 'master'})});
+        if (a.status === 401 || a.status === 403 || a.status === 404) {forgetToken(); return say(`GitHub refused the token (HTTP ${a.status}).`)}
         if (!a.ok) return say('Could not start (HTTP ' + a.status + ').');
-        try { localStorage.setItem('ghtoken', t) } catch (e) { }
-        say('✔ Run requested. It should appear below shortly.'); setTimeout(() => { runEtag = null; pollRun() }, 8000);
-      } catch (e) { say('Could not reach GitHub.') }
+        try {localStorage.setItem('ghtoken', t)} catch (e) { }
+        say('✔ Run requested. It should appear below shortly.'); setTimeout(() => {runEtag = null; pollRun()}, 8000);
+      } catch (e) {say('Could not reach GitHub.')}
     }
 
     let LIST = null; const STEPS = {};
-    const istDay = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-    const istTime = t => new Date(t).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const istDay = t => new Date(t).toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    const istTime = t => new Date(t).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'});
 
     function dataOf(r) {
       if (r.status !== 'completed') return '… running';
       const a = Date.parse(r.run_started_at || r.created_at) - 60000, z = Date.parse(r.updated_at) + 60000;
-      const x = (D.meta.run_log || []).find(x => { const t = Date.parse(x.time.replace(' ', 'T') + ':00+05:30'); return t >= a && t <= z });
+      const x = (D.meta.run_log || []).find(x => {const t = Date.parse(x.time.replace(' ', 'T') + ':00+05:30'); return t >= a && t <= z});
       if (x) return `${STATUS[x.status] || x.status} (data ${x.asof})`;
       return r.conclusion === 'success' ? 'Not recorded' : 'Unknown, run did not finish (see steps)';
     }
@@ -909,15 +909,15 @@
         const st = ((await a.json()).jobs[0] || {}).steps || [];
         STEPS[id] = st.map(x => `${x.conclusion === 'success' ? '✔' : x.conclusion === 'failure' ? '✖' : x.conclusion === 'skipped' ? '–' : '…'} ${x.name}`).join('<br>') || 'no steps yet';
         if (st.some(x => x.status !== 'completed')) setTimeout(() => delete STEPS[id], 30000);
-      } catch (e) { STEPS[id] = 'unavailable (' + e.message + '), open the run link' }
+      } catch (e) {STEPS[id] = 'unavailable (' + e.message + '), open the run link'}
       drawActions();
     }
 
-    const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
 
     function drawReport() {
       const R = D.swing_report; if (!R) return '<p class="sub">The AI Swing Report is generated by the next bot run.</p>';
-      const g = R.regime, col = { 'Strong Bullish': 'var(--g)', 'Mild Bullish': 'var(--g)', 'Sideways': 'var(--a)', 'Mild Bearish': 'var(--r)', 'Strong Bearish': 'var(--r)' }[g.label] || 'var(--mu)';
+      const g = R.regime, col = {'Strong Bullish': 'var(--g)', 'Mild Bullish': 'var(--g)', 'Sideways': 'var(--a)', 'Mild Bearish': 'var(--r)', 'Strong Bearish': 'var(--r)'}[g.label] || 'var(--mu)';
       const head = `<div class="card" style="border-left:4px solid ${col};padding:12px 16px"><b style="color:${col}">Market regime: ${g.label}</b> (${g.points > 0 ? '+' : ''}${g.points} pts) · at most ${g.max_picks} pick(s) · BUY CANDIDATE needs score ≥ ${g.min_score}
   <div class="sub">${esc(g.reasons.join(' · '))} · benchmark: ${esc(g.benchmark)}</div></div>`;
       const card = (p, i, watch) => {
@@ -946,7 +946,7 @@
     function drawEngineBT() {
       const b = D.backtest, e = b && b.engine; if (!e || !e.overall) return '';
       const row = (n, x) => x ? `<tr><td class="l">${n}</td><td>${x.trades}${x.trades < 30 ? ' ⚠' : ''}</td><td>${pct(x.win_rate, 0)}</td><td class="${cls(x.gross_ret)}">${pct(x.gross_ret, 2)}</td><td class="${cls(x.avg_ret)}">${pct(x.avg_ret, 2)}</td><td>${x.avg_r}</td><td>${x.profit_factor ?? '∞'}</td><td>${pct(x.max_dd, 1)}</td></tr>` : '';
-      const names = { A: 'A Breakout', B: 'B Breakout retest', C: 'C Trend following', D: 'D Pullback', E: 'E Momentum', F: 'F Reversal' };
+      const names = {A: 'A Breakout', B: 'B Breakout retest', C: 'C Trend following', D: 'D Pullback', E: 'E Momentum', F: 'F Reversal'};
       const bm = Object.entries(e.benchmark || {}).map(([h, v]) => `${h}d: universe ${pct(v.universe_net, 2)}${v.nifty_net == null ? '' : ' · ' + (String(e.benchmark_source).startsWith('NIFTY') ? 'NIFTY 50' : 'benchmark proxy') + ' ' + pct(v.nifty_net, 2)}`).join(' | ');
       return `<h2>AI Swing Report — walk-forward track record by setup</h2><p class="d">${esc(e.note)} Net of ${b.cost_pct.toFixed(2)}% round-trip cost + ${b.slippage_pct}% slippage. Benchmarks (same entry/exit timing, net): ${bm}. ⚠ = fewer than 30 trades. Regime days: ${esc(JSON.stringify(e.regime_days))}.</p>
  <div class="scroll"><table><tr><th class="l">Bucket</th><th>Trades</th><th>Win rate</th><th>Gross avg</th><th>Net avg</th><th>Avg R (expectancy)</th><th>Profit factor</th><th>Max DD</th></tr>
@@ -971,7 +971,7 @@
   <div class="bar"><i style="width:${s.score}%;background:${s.score >= 65 ? 'linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 70%, white))' : s.score >= 45 ? 'linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 70%, white))' : 'linear-gradient(90deg,var(--r),color-mix(in srgb,var(--r) 70%, white))'}"></i></div>
   <div class="${cls(s.ret21)}" style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums" title="score ${s.score}, whales ${s.whales}, hype ${s.hype}">${pct(s.ret21)} 1M · ${s.score}</div></div>
   <div style="font-size:12px;margin-top:6px">${(bySec[s.sector] || []).map(r => `<span class="pill" style="background:var(--bg-2);color:var(--tx-2);border:1px solid var(--bd);margin:3px 5px 3px 0" title="Buy ${n2(r.entry)} · Stop ${n2(r.stop)} · T2 ${n2(r.t2)}">${r.rank_in_sector}. <b>${r.symbol}</b> ${n2(r.entry)} <span class="${cls(r.ret21)}">${pct(r.ret21, 0)}</span></span>`).join('') || '<span class="sub">no qualifying stocks today</span>'}</div></div>`).join('');
-      { const [c, h, d, i] = botStatus(m); $('#status').innerHTML = `<div class="card" style="border-left:4px solid ${c};padding:12px 16px"><b style="color:${c}">● ${h}</b> &nbsp;${d}<div class="sub">${i}</div></div>` }
+      {const [c, h, d, i] = botStatus(m); $('#status').innerHTML = `<div class="card" style="border-left:4px solid ${c};padding:12px 16px"><b style="color:${c}">● ${h}</b> &nbsp;${d}<div class="sub">${i}</div></div>`}
       const b = D.backtest;
       $('#bt').innerHTML = b && ('overall_v1' in b) ? (() => {
         const u = b.universe_net_ret;
@@ -980,21 +980,21 @@
       })() : b ? '<p class="d">Track record will appear after the next scanner run.</p>' : '';
       $('#tabs').innerHTML = Object.keys(TABS).map(k => `<button class="${k === tab ? 'on' : ''}" onclick="tab='${k}';sortKey=null;render()">${TABS[k].t} (${k === 'swing_report' ? ((D.swing_report || {}).picks || []).length : (D[k] || []).length})</button>`).join('');
       const T = TABS[tab]; $('#th').textContent = T.t; $('#td').textContent = T.d;
-      let rows = (tab === 'swing_report' ? [] : (D[tab] || [])).map(r => ({ ...r, qty: qtyOf(r) })); if (HIDE && T.c.some(c => c[0] === 'qty')) rows = rows.filter(r => r.qty > 0); if (sortKey) rows.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * sortDir);
+      let rows = (tab === 'swing_report' ? [] : (D[tab] || [])).map(r => ({...r, qty: qtyOf(r)})); if (HIDE && T.c.some(c => c[0] === 'qty')) rows = rows.filter(r => r.qty > 0); if (sortKey) rows.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * sortDir);
       $('#tbl').innerHTML = '<tr>' + T.c.map(c => `<th class="${c[2] === 'l' ? 'l' : ''}" onclick="sortKey='${c[0]}';sortDir=${sortKey === null ? -1 : -sortDir};render()">${c[1]}</th>`).join('') + '</tr>' +
-        (rows.length ? rows.map(r => `<tr class="${r.qty === 0 && T.c.some(c => c[0] === 'qty') ? 'zero' : ''}">` + T.c.map(c => { const f = typeof c[2] === 'function' ? c[2] : (x => x); const v = r[c[0]]; return `<td class="${c[2] === 'l' ? 'l' : ''} ${c[3] === 'c' ? cls(v) : ''}">${c[2] === 'l' ? v : f(v)}</td>` }).join('') + '</tr>').join('') : '<tr><td colspan="12" class="l" style="padding:16px">Nothing to show — no stock passed the rules (or all have Qty 0 and are hidden). That is a valid result.</td></tr>');
-      { const isR = tab === 'swing_report'; $('#tblwrap').style.display = isR ? 'none' : ''; $('#report').innerHTML = isR ? drawReport() : ''; $('#bt2').innerHTML = drawEngineBT(); }
+        (rows.length ? rows.map(r => `<tr class="${r.qty === 0 && T.c.some(c => c[0] === 'qty') ? 'zero' : ''}">` + T.c.map(c => {const f = typeof c[2] === 'function' ? c[2] : (x => x); const v = r[c[0]]; return `<td class="${c[2] === 'l' ? 'l' : ''} ${c[3] === 'c' ? cls(v) : ''}">${c[2] === 'l' ? v : f(v)}</td>`}).join('') + '</tr>').join('') : '<tr><td colspan="12" class="l" style="padding:16px">Nothing to show — no stock passed the rules (or all have Qty 0 and are hidden). That is a valid result.</td></tr>');
+      {const isR = tab === 'swing_report'; $('#tblwrap').style.display = isR ? 'none' : ''; $('#report').innerHTML = isR ? drawReport() : ''; $('#bt2').innerHTML = drawEngineBT();}
     }
-    fetch('latest.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { D = j; render() } }).catch(() => { });
+    fetch('latest.json').then(r => r.ok ? r.json() : null).then(j => {if (j) {D = j; render()} }).catch(() => { });
     render();
 
     // ───── live bot-run tracker (GitHub Actions API, no login needed for public repos) ─────
     const REPO = 'Hatib027/nse-swing';
     let RUN = null, runTimer = null;
-    const fmtDur = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
+    const fmtDur = s => {s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')};
 
     function runProgress(job, firstRun) {
-      const steps = (job && job.steps) || []; if (!steps.length) return { pct: 3, step: 'starting', n: 0, total: 0 };
+      const steps = (job && job.steps) || []; if (!steps.length) return {pct: 3, step: 'starting', n: 0, total: 0};
       const w = s => /nse_scanner/.test(s.name) ? 70 : 3, est = firstRun ? 480 : 150, tot = steps.reduce((a, s) => a + w(s), 0);
       let done = 0, cur = null;
       for (const s of steps) {
@@ -1003,12 +1003,12 @@
           const el = s.started_at ? (Date.now() - new Date(s.started_at)) / 1000 : 0; done += w(s) * Math.min(el / (/nse_scanner/.test(s.name) ? est : 10), .95)
         }
       }
-      return { pct: Math.min(99, Math.round(100 * done / tot)), step: cur ? cur.name.replace(/^Run /, '') : 'finishing', n: steps.filter(s => s.status === 'completed').length, total: steps.length };
+      return {pct: Math.min(99, Math.round(100 * done / tot)), step: cur ? cur.name.replace(/^Run /, '') : 'finishing', n: steps.filter(s => s.status === 'completed').length, total: steps.length};
     }
 
     function drawRun() {
-      const el = $('#run'); if (!RUN) { el.innerHTML = ''; return }
-      if (RUN.err) { el.innerHTML = `<div class="card sub">Bot run status unavailable (${RUN.err}). Check GitHub → Actions meanwhile.</div>`; return }
+      const el = $('#run'); if (!RUN) {el.innerHTML = ''; return }
+      if (RUN.err) {el.innerHTML = `<div class="card sub">Bot run status unavailable (${RUN.err}). Check GitHub → Actions meanwhile.</div>`; return }
       const r = RUN.run, j = RUN.job, live = r.status !== 'completed', t0 = new Date(r.run_started_at || r.created_at);
       const el_s = (live ? Date.now() : new Date(r.updated_at)) - t0;
       if (live) {
@@ -1017,7 +1017,7 @@
    <div class="bar" style="height:12px;margin:10px 0"><i style="width:${p.pct}%;background:linear-gradient(90deg,var(--b),color-mix(in srgb,var(--b) 60%, white))"></i></div>
    <div class="sub">${p.pct}% · elapsed ${fmtDur(el_s / 1000)} · ~${eta > 5 ? fmtDur(eta) + ' left' : 'almost done'} (${RUN.first ? 'first run downloads ~230 days of data, ~5–10 min' : 'daily runs take ~3 min'}) · <a href="${r.html_url}" target="_blank">live logs</a></div></div>`;
       } else if (r.conclusion === 'success') {
-        el.innerHTML = `<div class="sub" style="margin-bottom:10px">Last bot run #${r.run_number}: ✔ succeeded in ${fmtDur(el_s / 1000)} · ${new Date(r.updated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST · <a href="${r.html_url}" target="_blank">logs</a></div>`;
+        el.innerHTML = `<div class="sub" style="margin-bottom:10px">Last bot run #${r.run_number}: ✔ succeeded in ${fmtDur(el_s / 1000)} · ${new Date(r.updated_at).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'})} IST · <a href="${r.html_url}" target="_blank">logs</a></div>`;
       } else {
         const f = j && (j.steps || []).find(s => s.conclusion === 'failure');
         el.innerHTML = `<div class="card" style="border-left:4px solid var(--r);padding:12px 16px"><b style="color:var(--r)">✖ Bot run #${r.run_number} ${r.conclusion}</b> after ${fmtDur(el_s / 1000)}<div class="sub">Cause: ${f ? 'failed at step “' + f.name.replace(/^Run /, '') + '”' : 'run was ' + r.conclusion + ' (see logs)'}${f && /nse_scanner/.test(f.name) ? ' — usually NSE blocked or had no data (HTTP 403/404), or workflow permission missing' : ''}${f && /Commit/.test(f.name) ? ' — set Settings → Actions → General → Workflow permissions = Read and write' : ''} · <a href="${r.html_url}" target="_blank">open logs</a></div></div>`;
@@ -1028,26 +1028,26 @@
     async function pollRun() {
       clearTimeout(runTimer);
       try {
-        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=30`, { headers: runEtag ? { 'If-None-Match': runEtag } : {} });   // 304 replies are free (not rate-limited)
+        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=30`, {headers: runEtag ? {'If-None-Match': runEtag} : {}});   // 304 replies are free (not rate-limited)
         if (a.status === 403 || a.status === 429) {
           const reset = +a.headers.get('x-ratelimit-reset') || 0, wait = reset ? Math.max(30, reset - Date.now() / 1000) : 600;
-          RUN = { err: `GitHub API rate limit reached (60 requests/hour per IP) — retrying automatically at ${new Date(Date.now() + wait * 1000).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST. Open GitHub → Actions for live status now` };
+          RUN = {err: `GitHub API rate limit reached (60 requests/hour per IP) — retrying automatically at ${new Date(Date.now() + wait * 1000).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'})} IST. Open GitHub → Actions for live status now`};
           drawRun(); runTimer = setTimeout(pollRun, wait * 1000 + 2000); return
         }
         if (a.status === 404) throw new Error('HTTP 404 — repo is private or name wrong (' + REPO + ')');
         let r;
         if (a.status === 304 && RUN && RUN.run) r = RUN.run;
-        else { if (!a.ok) throw new Error('HTTP ' + a.status); runEtag = a.headers.get('etag'); const all = (await a.json()).workflow_runs; drawActions(all); r = all[0] }
-        if (!r) { RUN = { err: 'no bot run yet — push the code or click Run workflow on GitHub' }; drawRun(); runTimer = setTimeout(pollRun, 120000); return }
+        else {if (!a.ok) throw new Error('HTTP ' + a.status); runEtag = a.headers.get('etag'); const all = (await a.json()).workflow_runs; drawActions(all); r = all[0]}
+        if (!r) {RUN = {err: 'no bot run yet — push the code or click Run workflow on GitHub'}; drawRun(); runTimer = setTimeout(pollRun, 120000); return }
         let job = RUN && RUN.job && RUN.run && RUN.run.id === r.id && r.status === 'completed' ? RUN.job : null;
-        if (!job) { try { const jr = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs`); if (jr.ok) job = (await jr.json()).jobs[0] } catch (e) { } }
-        RUN = { run: r, job, first: !!(D && D.meta && D.meta.demo) }; drawRun();
+        if (!job) {try {const jr = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs`); if (jr.ok) job = (await jr.json()).jobs[0]} catch (e) { } }
+        RUN = {run: r, job, first: !!(D && D.meta && D.meta.demo)}; drawRun();
         runTimer = setTimeout(pollRun, r.status === 'completed' ? 300000 : 30000);
-      } catch (e) { RUN = { err: String(e.message || e) }; drawRun(); runTimer = setTimeout(pollRun, 300000) }
+      } catch (e) {RUN = {err: String(e.message || e)}; drawRun(); runTimer = setTimeout(pollRun, 300000)}
     }
-    setInterval(() => { if (RUN && RUN.run && RUN.run.status !== 'completed') drawRun() }, 1000);
+    setInterval(() => {if (RUN && RUN.run && RUN.run.status !== 'completed') drawRun()}, 1000);
     if (typeof window !== 'undefined' && location.protocol.startsWith('http')) pollRun();
   </script>
 </body>
 
-</html> -->
+</html>
