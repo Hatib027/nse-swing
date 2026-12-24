@@ -26,3 +26,20 @@ Flags: `--account` (16000), `--max-risk-pct` (1.5), `--slippage-pct` (0.10), `--
 - If NSE blocks GitHub's IPs (possible), runs will log HTTP errors and keep the previous data; run locally on a cron instead:
   `15 18 * * 1-5 cd /path/nse_swing && python nse_scanner.py --out public && python build_site.py`.
 - Not investment advice.
+
+## AI Swing Report (rule-based, `swing_engine.py`)
+First tab of the dashboard. Implements the written spec on the free NSE end-of-day data the bot already downloads:
+- **Indicators:** EMA 9/20/50/200, RSI 14, MACD, ADX 14, ATR 14, Bollinger width, volume vs 20-day average, relative strength vs NIFTY 50
+  (equal-weight proxy if NSE's index file is unavailable), sector-relative strength.
+- **Setups:** A Breakout · B Breakout retest · C Trend following · D Pullback · E Momentum continuation · F Reversal, each with a holding window.
+- **Score (100):** technical 30, sector 20, momentum/volume 20, risk/reward 10 — **fundamentals (20) are NOT available from free NSE files**, so the
+  other 80 points are rescaled to 100 and every stock says "Fundamentals: NOT CHECKED". 85+ strong · 75–84 good · 65–74 watchlist · <65 reject.
+- **Stops/targets:** technical invalidation capped by ATR; targets from real resistance, measured move or ATR projection (basis shown); Target 3 only if justified.
+- **Status:** BUY CANDIDATE / WAIT (extended, R:R < 1:2, watchlist score, regime cap) / AVOID (hard rejects). Never forces picks:
+  with none it prints "NO HIGH-CONFIDENCE SWING SETUP AVAILABLE — WAIT FOR BETTER OPPORTUNITIES."
+- **5-level market regime** (breadth, benchmark trend, sector participation, volatility) caps the number of picks: 10 / 7 / 5 / 3 / 0.
+- **Backtest:** per-setup, walk-forward, zero look-ahead (indicators are causal panels), net of 0.30% cost + slippage, with profit factor, max drawdown,
+  expectancy (avg R), sample size, 60/40 in-sample / out-of-sample split and a NIFTY/universe benchmark.
+
+Zerodha/Kite Connect is intentionally **not** used: its access token expires every morning and needs an interactive login (never give an AI or a script your
+Kite password/OTP), and the free NSE end-of-day files already contain everything a daily swing report needs. Research support only — not investment advice.

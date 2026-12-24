@@ -30,6 +30,12 @@ th:first-child,td:first-child,th.l,td.l{text-align:left}th{color:var(--mu);font-
 tr.zero td{opacity:.45}.size{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.size input[type=number]{width:100px}.size .sub{width:100%}
 .off{border:2px solid var(--r);border-radius:10px;padding:14px;margin-bottom:14px;color:var(--r);font-size:18px;font-weight:700}
 input[type=number],input[type=file],input[type=text]{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 6px}
+.rc{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.rc h3{margin:0;font-size:16px}.rc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
+.rc .g div{background:var(--bg);border-radius:8px;padding:6px 9px}.rc .g b{display:block;font-size:15px}.rc .g span{color:var(--mu);font-size:11px}
+.rc ul{margin:4px 0 6px 18px;padding:0;font-size:13px}.rc .lbl{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.st{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px}
+.st-BUY{background:#d9f3e4;color:#0b6b3a}.st-WAIT{background:#fdecc4;color:#8a5b00}.st-AVOID{background:#fbdcd9;color:#9b241c}
 </style></head><body><div class="wrap">
 <header><div><h1>NSE Swing Dashboard</h1><div class="sub" id="sub"></div></div>
 <div class="sub">Auto-updated every trading evening. <button class="run" onclick="runBot()">▶ Run bot now</button> <a href="#" onclick="forgetToken();return false" style="color:var(--mu)">forget token</a><div id="runmsg"></div></div></header>
@@ -44,8 +50,9 @@ input[type=number],input[type=file],input[type=text]{font:inherit;color:var(--tx
 <div class="kpis" id="kpis"></div>
 <div class="card"><h2>Sector momentum (last ~1 month)</h2><p class="d">Score blends 21-day return, 5-day return, % stocks above 50-EMA and money-flow. Under each sector: its top 5 stocks (hover for buy / stop / target).</p><div id="sectors"></div></div>
 <div class="card" id="bt"></div>
+<div class="card" id="bt2"></div>
 <div class="card"><h2>Today’s bot runs and history</h2><div class="scroll" id="actions"><p class="sub">Loading from GitHub…</p></div><h2>Earlier data checks</h2><div class="scroll" id="hist"></div></div>
-<div class="card"><div class="tabs" id="tabs"></div><h2 id="th"></h2><p class="d" id="td"></p><div class="scroll"><table id="tbl"></table></div>
+<div class="card"><div class="tabs" id="tabs"></div><h2 id="th"></h2><p class="d" id="td"></p><div class="scroll" id="tblwrap"><table id="tbl"></table></div><div id="report"></div>
 <div class="foot">Whale = inferred from volume spike + delivery spike + large average trade size + accumulation days (not identities). Hype = price/volume frenzy with low delivery. Targets are rule-based from ATR and recent swing low (stop = tighter of 1.5×ATR or 10-day low); T1/T2/T3 = 1.5R / 2.5R / 4R. Not investment advice.</div></div>
 </div>
 <script>
@@ -53,6 +60,7 @@ let D = __DATA__;
 const $=s=>document.querySelector(s), pct=(x,d=1)=>(x*100).toFixed(d)+'%', n2=x=>(+x).toFixed(2);
 const cls=x=>x>=0?'up':'dn';
 const TABS={
+ swing_report:{t:'AI Swing Report',d:'Rule-based report: setup type, 100-point score, entry zone, technical stop, targets with their basis, risk/reward, holding window and what would invalidate the trade. No fundamentals or news are checked.',c:[]},
  top5_overall:{t:'Top 5 overall',d:'Up to 5 picks, max 2 per sector; non-hype, trend ≥ 60, safety ≥ 66. SWING first; SAFE only in a LEADING sector with Whale ≥ 65. Sectors must be LEADING/IMPROVING (gate lifts above 60% breadth). Breadth 40–55%: LEADING + SWING + Whale ≥ 60 at half risk. Below 40%: no picks.',
   c:[['symbol','Stock','l'],['sector','Sector','l'],['pick_type','Type','l'],['entry','Buy near',n2],['stop','Stop loss',n2],['t1','Target 1',n2],['t2','Target 2',n2],['t3','Target 3',n2],['risk_pct','Risk %',n2],['qty','Qty',x=>x],['whale_score','Whale',x=>x],['composite','Score',x=>x]]},
  potential_top5:{t:'Potential top 5 (low → turning up)',d:'Stocks still LOW in their 6-month range (≥15% below the high, bottom 40% of range) that have started turning: RSI rising from the weak zone, higher low, back above 5-EMA, plus buyer footprints (volume/delivery/bulk deals). CONFIRMED = all conditions met; EARLY = still low and basing but buyers not yet confirmed (smaller position / wait for a close above the prior 5-day high). Stop = under recent low.',
@@ -93,7 +101,7 @@ function botStatus(m){
  if(lag===1)return ['#e8a100','WAITING','Latest NSE session not published/processed yet — bot retries until 22:11 IST',info];
  return ['#d93025','STALE · '+lag+' sessions behind','Bot may be failing (or market holidays). Check GitHub → Actions.',info];
 }
-let tab='potential_top5', sortKey=null, sortDir=-1;
+let tab='swing_report', sortKey=null, sortDir=-1;
 const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let ACCT=+load('acct')||0, RISK=+load('risk')||0, HIDE=load('hide0')==='1';
 const regimeOf=b=>b>=55?'BULLISH':b>=40?'CHOPPY':'RISK_OFF';
@@ -148,6 +156,43 @@ async function loadSteps(id){
  }catch(e){STEPS[id]='unavailable ('+e.message+'), open the run link'}
  drawActions();
 }
+
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function drawReport(){
+ const R=D.swing_report; if(!R)return '<p class="sub">The AI Swing Report is generated by the next bot run.</p>';
+ const g=R.regime, col={'Strong Bullish':'var(--g)','Mild Bullish':'var(--g)','Sideways':'var(--a)','Mild Bearish':'var(--r)','Strong Bearish':'var(--r)'}[g.label]||'var(--mu)';
+ const head=`<div class="card" style="border-left:5px solid ${col};padding:10px 14px"><b style="color:${col}">Market regime: ${g.label}</b> (${g.points>0?'+':''}${g.points} pts) · at most ${g.max_picks} pick(s) · BUY CANDIDATE needs score ≥ ${g.min_score}
+  <div class="sub">${esc(g.reasons.join(' · '))} · benchmark: ${esc(g.benchmark)}</div></div>`;
+ const card=(p,i,watch)=>{const q=qtyOf(p), sc=p.status==='BUY CANDIDATE'?'BUY':p.status;
+  return `<div class="rc"><h3>${watch?'':'#'+(i+1)+' '}${esc(p.name)} <span class="sub">(${esc(p.symbol)}) · ${esc(p.sector)} · sector ${esc(p.sector_status)}</span>
+   <span class="st st-${sc}">${esc(p.status)}</span></h3>
+   <div class="sub">₹${n2(p.close)} · ${esc(R.price_timestamp)} · <b>${esc(p.setup_code)}. ${esc(p.setup)}</b> · score <b>${p.score}</b>/100 (${esc(p.score_class)}) · holding: ${esc(p.holding)}</div>
+   <div class="g"><div><b>${n2(p.entry_lo)} – ${n2(p.entry_hi)}</b><span>Entry zone (do not chase above)</span></div>
+    <div><b class="dn">${n2(p.stop)}</b><span>Stop-loss · risk ${n2(p.risk_pct)}%</span></div>
+    <div><b class="up">${p.t1==null?'—':n2(p.t1)}</b><span>Target 1 · ${esc(p.t1_basis)} · ${p.rr1==null?'':n2(p.rr1)+'R'}</span></div>
+    <div><b class="up">${p.t2==null?'—':n2(p.t2)}</b><span>Target 2 · ${esc(p.t2_basis)} · ${p.rr2==null?'':n2(p.rr2)+'R'}</span></div>
+    <div><b class="up">${p.t3==null?'—':n2(p.t3)}</b><span>Target 3 ${p.t3==null?'(none technically justified)':'· '+esc(p.t3_basis)}</span></div>
+    <div><b>${q>0?q+' sh · ₹'+Math.round(q*p.entry).toLocaleString('en-IN'):'0 — not affordable'}</b><span>Qty for your account/risk</span></div></div>
+   <div class="sub">Points — technical ${p.tech_pts}/30 · sector ${p.sector_pts}/20 · momentum &amp; volume ${p.momvol_pts}/20 · risk/reward ${p.rr_pts}/10 · fundamentals: <b>NOT CHECKED</b></div>
+   <div class="sub">${esc(p.technicals)}</div>
+   ${p.wait_reason?`<div class="lbl">Why WAIT</div><div>${esc(p.wait_reason)}</div>`:''}
+   <div class="lbl">Bullish catalysts</div><ul>${(p.catalysts||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>—</li>'}</ul>
+   <div class="lbl">Risks</div><ul>${(p.risks||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+   <div class="lbl">Trade is invalid if</div><div>${esc(p.invalidation)}</div></div>`};
+ const body=R.picks.length?R.picks.map((p,i)=>card(p,i,false)).join(''):`<div class="off" style="font-size:15px">${esc(R.message)}</div>`;
+ const watch=(R.watch||[]).length?`<h2 style="margin:16px 0 8px">Watch list — WAIT (${R.watch.length})</h2>`+R.watch.map((p,i)=>card(p,i,true)).join(''):'';
+ return head+body+watch+`<div class="foot"><b>Data timestamp:</b> ${esc(R.price_timestamp)} · <b>Source:</b> ${esc(R.source)}<br><b>Assumptions:</b> ${esc(R.assumptions)}<br><b>Limitations:</b> ${esc(R.limitations)}<br>Research and decision support only — all trade decisions need your own approval. Not investment advice.</div>`;
+}
+function drawEngineBT(){
+ const b=D.backtest, e=b&&b.engine; if(!e||!e.overall)return '';
+ const row=(n,x)=>x?`<tr><td class="l">${n}</td><td>${x.trades}${x.trades<30?' ⚠':''}</td><td>${pct(x.win_rate,0)}</td><td class="${cls(x.gross_ret)}">${pct(x.gross_ret,2)}</td><td class="${cls(x.avg_ret)}">${pct(x.avg_ret,2)}</td><td>${x.avg_r}</td><td>${x.profit_factor??'∞'}</td><td>${pct(x.max_dd,1)}</td></tr>`:'';
+ const names={A:'A Breakout',B:'B Breakout retest',C:'C Trend following',D:'D Pullback',E:'E Momentum',F:'F Reversal'};
+ const bm=Object.entries(e.benchmark||{}).map(([h,v])=>`${h}d: universe ${pct(v.universe_net,2)}${v.nifty_net==null?'':' · '+(String(e.benchmark_source).startsWith('NIFTY')?'NIFTY 50':'benchmark proxy')+' '+pct(v.nifty_net,2)}`).join(' | ');
+ return `<h2>AI Swing Report — walk-forward track record by setup</h2><p class="d">${esc(e.note)} Net of ${b.cost_pct.toFixed(2)}% round-trip cost + ${b.slippage_pct}% slippage. Benchmarks (same entry/exit timing, net): ${bm}. ⚠ = fewer than 30 trades. Regime days: ${esc(JSON.stringify(e.regime_days))}.</p>
+ <div class="scroll"><table><tr><th class="l">Bucket</th><th>Trades</th><th>Win rate</th><th>Gross avg</th><th>Net avg</th><th>Avg R (expectancy)</th><th>Profit factor</th><th>Max DD</th></tr>
+ ${row('All setups',e.overall)}${row('· in-sample (first 60% of days)',e.in_sample)}${row('· out-of-sample (last 40%)',e.out_of_sample)}
+ ${Object.entries(e.by_setup||{}).map(([k,v])=>row('· '+(names[k]||k),v)).join('')}</table></div>`;
+}
 function render(){
  const m=D.meta, reg=regimeOf(m.pct_above_ema50);
  drawHistory(m); drawActions();
@@ -170,11 +215,12 @@ function render(){
  $('#bt').innerHTML=b&&('overall_v1' in b)?(()=>{const u=b.universe_net_ret;
   const row=(n,x)=>x?`<tr><td class="l">${n}</td><td>${x.trades}</td><td>${pct(x.win_rate,0)}</td><td class="${cls(x.gross_ret)}">${pct(x.gross_ret,2)}</td><td class="${cls(x.avg_ret)}">${pct(x.avg_ret,2)}</td><td>${x.avg_r}</td><td>${x.profit_factor??'—'}</td><td class="dn">${pct(x.max_dd,1)}</td><td>${pct(x.t1_hit,0)}</td><td>${pct(x.stopped,0)}</td></tr>`:`<tr><td class="l">${n}</td><td>0</td><td colspan="8" class="l">no trades</td></tr>`;
   return `<h2>Track record — how these rules did on past data</h2><p class="d">${b.signal_days} signal days (${b.first} → ${b.last}), ${b.hold_days}-session max hold. Net = after ${b.cost_pct.toFixed(2)}% round-trip cost and ${b.slippage_pct}% entry slippage; Win rate, Avg R, Profit Factor and Max Drawdown are net. Buying every liquid stock averaged <b class="${cls(u)}">${u==null?'—':pct(u,2)}</b> net. ${b.note}</p><div class="scroll"><table><tr><th class="l">Book</th><th>Trades</th><th>Win rate</th><th>Gross Avg</th><th>Net Avg</th><th>Avg R</th><th>Profit Factor</th><th>Max DD</th><th>T1 hit</th><th>Stopped</th></tr>${row('Top 5 overall — Before (v1)',b.overall_v1)}${row('Top 5 overall — After (v2)',b.overall)}${Object.entries(b.by_type||{}).map(([k,v])=>row('· v2 '+k,v)).join('')}${row('Sector leaders',b.sector_leaders)}${Object.entries(b.potential||{}).map(([h,v])=>row('Potential, '+h+'-session hold',v)).join('')}</table></div>`})():b?'<p class="d">Track record will appear after the next scanner run.</p>':'';
- $('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';sortKey=null;render()">${TABS[k].t} (${(D[k]||[]).length})</button>`).join('');
+ $('#tabs').innerHTML=Object.keys(TABS).map(k=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';sortKey=null;render()">${TABS[k].t} (${k==='swing_report'?((D.swing_report||{}).picks||[]).length:(D[k]||[]).length})</button>`).join('');
  const T=TABS[tab]; $('#th').textContent=T.t; $('#td').textContent=T.d;
- let rows=(D[tab]||[]).map(r=>({...r,qty:qtyOf(r)})); if(HIDE&&T.c.some(c=>c[0]==='qty'))rows=rows.filter(r=>r.qty>0); if(sortKey)rows.sort((a,b)=>(a[sortKey]>b[sortKey]?1:-1)*sortDir);
+ let rows=(tab==='swing_report'?[]:(D[tab]||[])).map(r=>({...r,qty:qtyOf(r)})); if(HIDE&&T.c.some(c=>c[0]==='qty'))rows=rows.filter(r=>r.qty>0); if(sortKey)rows.sort((a,b)=>(a[sortKey]>b[sortKey]?1:-1)*sortDir);
  $('#tbl').innerHTML='<tr>'+T.c.map(c=>`<th class="${c[2]==='l'?'l':''}" onclick="sortKey='${c[0]}';sortDir=${sortKey===null?-1:-sortDir};render()">${c[1]}</th>`).join('')+'</tr>'+
   (rows.length?rows.map(r=>`<tr class="${r.qty===0&&T.c.some(c=>c[0]==='qty')?'zero':''}">`+T.c.map(c=>{const f=typeof c[2]==='function'?c[2]:(x=>x);const v=r[c[0]];return `<td class="${c[2]==='l'?'l':''} ${c[3]==='c'?cls(v):''}">${c[2]==='l'?v:f(v)}</td>`}).join('')+'</tr>').join(''):'<tr><td colspan="12" class="l">Nothing to show — no stock passed the rules (or all have Qty 0 and are hidden). That is a valid result.</td></tr>');
+ {const isR=tab==='swing_report'; $('#tblwrap').style.display=isR?'none':''; $('#report').innerHTML=isR?drawReport():''; $('#bt2').innerHTML=drawEngineBT();}
 }
 fetch('latest.json').then(r=>r.ok?r.json():null).then(j=>{if(j){D=j;render()}}).catch(()=>{});
 render();

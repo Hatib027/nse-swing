@@ -26,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import swing_engine as eng
+
 BHAV_URL = "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{d}.csv"
 BULK_URL = "https://nsearchives.nseindia.com/content/equities/bulk.csv"
 BLOCK_URL = "https://nsearchives.nseindia.com/content/equities/block.csv"
@@ -93,7 +95,7 @@ def parse_bhav(raw: bytes, d: date) -> pd.DataFrame:
     return out.dropna(subset=["close", "qty"])
 
 
-def load_history(cache: Path, end: date, calendar_days=330, polite_sleep=0.6, offline=False) -> pd.DataFrame:
+def load_history(cache: Path, end: date, calendar_days=420, polite_sleep=0.6, offline=False) -> pd.DataFrame:
     cache.mkdir(parents=True, exist_ok=True)
     frames, d = [], end
     while d >= end - timedelta(days=calendar_days):
@@ -135,6 +137,56 @@ def load_sectors(path: Path) -> pd.DataFrame:
         # first listing wins (a stock in 'Bank' and 'Fin Services' stays 'Bank')
         pd.DataFrame(rows, columns=["symbol", "sector"]).drop_duplicates("symbol").to_csv(path, index=False)
     return pd.read_csv(path)
+
+
+NAMES_URL = "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"
+INDEX_URL = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{d}.csv"
+
+
+def load_names(cache: Path) -> dict:
+    """symbol -> company name (EQUITY_L.csv). Falls back to the symbol itself if NSE does not serve it."""
+    f = cache / "EQUITY_L.csv"
+    try:
+        if not f.exists() or time.time() - f.stat().st_mtime > 7 * 86400:
+            f.write_bytes(http_get(NAMES_URL))
+    except Exception as e:
+        warn(f"  ! company names: {e}")
+    try:
+        t = pd.read_csv(f, skipinitialspace=True)
+        t.columns = [c.strip().upper() for c in t.columns]
+        return dict(zip(t["SYMBOL"].astype(str).str.strip(), t["NAME OF COMPANY"].astype(str).str.strip()))
+    except Exception:
+        return {}
+
+
+def load_index(cache: Path, dates, index_name="NIFTY 50"):
+    """NIFTY 50 open/close per session from NSE's daily index file. Returns None (-> proxy benchmark) if unavailable."""
+    d = cache / "index"; d.mkdir(parents=True, exist_ok=True)
+    rows, fails = {}, 0
+    for dt in sorted(dates, reverse=True):
+        dt = pd.Timestamp(dt)
+        f = d / f"{dt:%Y%m%d}.csv"
+        if not f.exists():
+            if fails >= 3 and not rows:
+                break
+            try:
+                f.write_bytes(http_get(INDEX_URL.format(d=f"{dt:%d%m%Y}"), tries=2)); time.sleep(0.3)
+            except Exception:
+                fails += 1
+                continue
+        try:
+            t = pd.read_csv(f, skipinitialspace=True)
+            t.columns = [c.strip().upper() for c in t.columns]
+            r = t[t["INDEX NAME"].astype(str).str.strip().str.upper() == index_name].iloc[0]
+            oc = next(c for c in t.columns if "OPEN" in c)
+            cc = next(c for c in t.columns if "CLOS" in c)
+            rows[dt] = (float(pd.to_numeric(r[oc], errors="coerce")), float(pd.to_numeric(r[cc], errors="coerce")))
+        except Exception:
+            continue
+    if len(rows) < 60:
+        warn("  ! NIFTY 50 index file unavailable -> using equal-weight NSE proxy as benchmark")
+        return None
+    return pd.DataFrame(rows, index=["open", "close"]).T.sort_index().dropna()
 
 
 def _norm_deals(t: pd.DataFrame, kind: str, fallback: date) -> pd.DataFrame:
@@ -493,7 +545,7 @@ def max_drawdown(x, hold, step):
     return float((eq / np.maximum(eq.cummax(), 1) - 1).min())
 
 
-def backtest(hist, sec, args):
+def backtest(hist, sec, args, P=None):
     arrs = {s_: (g["date"].values, g["open"].values, g["high"].values, g["low"].values, g["close"].values)
             for s_, g in hist.groupby("symbol")}
     dates = np.sort(hist["date"].unique())
@@ -502,6 +554,7 @@ def backtest(hist, sec, args):
         return None
     cand = dates[max(MIN_HISTORY, len(dates) - hold - args.bt_days):len(dates) - hold:args.bt_step]
     trades, base = [], []
+    ebase, eregs = {5: [], 15: [], 30: []}, {}
     for d in cand:
         d = pd.Timestamp(d)
         try:
@@ -521,6 +574,27 @@ def backtest(hist, sec, args):
         books = [("v1", pick_overall_v1(df), hold, 1.0),
                  ("overall", pick_overall(df), hold, 0.5 if regime == "CHOPPY" else 1.0),
                  ("sector_leaders", pick_sector_leaders(df, tops), hold, 1.0)]
+        if P is not None:                                    # AI Swing Report engine (same zero look-ahead rules)
+            try:
+                reg5, cands = eng.evaluate(df, secs, P, d, None, verbose_text=False)
+                epicks, _ = eng.select(cands, reg5)
+                eregs[reg5["label"]] = eregs.get(reg5["label"], 0) + 1
+            except Exception as e:
+                warn(f"  ! engine backtest {d:%F}: {e}"); epicks = pd.DataFrame()
+            for hh in ebase:
+                rr_ = []
+                for x in df.symbol.head(400):
+                    dts, o_, _, _, c_ = arrs[x]
+                    i = int(dts.searchsorted(d.to_datetime64(), side="right"))
+                    if i + hh <= len(dts): rr_.append(c_[i + hh - 1] / o_[i] - 1)
+                ib = int(P["c"].index.searchsorted(d, side="right"))
+                nb = (float(P["bench_c"].iloc[ib + hh - 1] / P["bench_o"].iloc[ib] - 1) if ib + hh <= len(P["c"]) else np.nan)
+                if rr_: ebase[hh].append((float(np.mean(rr_)), nb))
+            for _, r in epicks.iterrows():
+                res = simulate(arrs[r.symbol], d.to_datetime64(), dict(entry=r.entry, stop=r.stop, t1=r.t1, t2=r.t2),
+                               int(r.max_hold), args.slippage_pct / 100)
+                if res: trades.append(dict(book=f"engine_{r.setup_code}", date=f"{d:%Y-%m-%d}", symbol=r.symbol,
+                                           sector=r.sector, type=r.setup, w=1.0, hold=int(r.max_hold), **res))
         pots = pick_potential(df)
         books += [(f"potential_{h}", pots, h, 1.0) for h in (hold, *POT_HOLDS)]
         for book, idxs, h, w in books:
@@ -539,19 +613,37 @@ def backtest(hist, sec, args):
         return None
     t = pd.DataFrame(trades)
 
-    def stats(x):
+    def stats(x, hold=None):
         if not len(x):
             return None
         gain, loss = float(x.ret[x.ret > 0].sum()), float(-x.ret[x.ret < 0].sum())
         return dict(trades=int(len(x)), days=int(x.date.nunique()), win_rate=round(float((x.ret > 0).mean()), 3),
                     gross_ret=round(float(x.ret_gross.mean()), 4), avg_ret=round(float(x.ret.mean()), 4),
                     avg_r=round(float(x.r.mean()), 2), profit_factor=round(gain / loss, 2) if loss else None,
-                    max_dd=round(max_drawdown(x, int(x.hold.iloc[0]), args.bt_step), 4),
+                    max_dd=round(max_drawdown(x, hold or int(x.hold.iloc[0]), args.bt_step), 4),
                     t1_hit=round(float(x.t1.mean()), 3),
                     stopped=round(float(x.why.isin(["stop", "gap_stop"]).mean()), 3),
                     target=round(float((x.why == "target").mean()), 3))
     book = lambda name: stats(t[t.book == name])
     ov = t[t.book == "overall"]
+    et = t[t.book.str.startswith("engine_")]
+    slip_ = args.slippage_pct / 100
+    engine = None
+    if len(et):
+        days = sorted(et.date.unique()); cut = days[int(len(days) * 0.6)]
+        bm = {}
+        for hh, v in ebase.items():
+            if v:
+                u = float(np.mean([a for a, _ in v])); nn = [b for _, b in v if np.isfinite(b)]
+                bm[str(hh)] = dict(universe_net=round((1 + u) / (1 + slip_) - 1 - COST, 4),
+                                   nifty_net=round(float(np.mean(nn)) - slip_ - COST, 4) if nn else None)
+        engine = dict(
+            overall=stats(et, 15), by_setup={k.split("_")[1]: stats(g) for k, g in et.groupby("book")},
+            in_sample=stats(et[et.date < cut], 15), out_of_sample=stats(et[et.date >= cut], 15), split_date=cut,
+            regime_days=eregs, benchmark=bm, benchmark_source=P["bench_src"],
+            note="AI Swing Report rules were fixed from the written specification BEFORE this window was examined and have not "
+                 "been tuned on it; the 60/40 split is shown for transparency. Picks follow the live regime cap. Fundamentals are "
+                 "not part of the backtest. Small samples (<30 trades) are statistically meaningless.")
     uni = float(np.mean(base)) if base else None
     slip = args.slippage_pct / 100
     return dict(
@@ -559,7 +651,7 @@ def backtest(hist, sec, args):
         last=f"{pd.Timestamp(cand[-1]):%Y-%m-%d}", cost_pct=COST * 100, slippage_pct=args.slippage_pct,
         universe_avg_ret=round(uni, 4) if uni is not None else None,
         universe_net_ret=round((1 + uni) / (1 + slip) - 1 - COST, 4) if uni is not None else None,
-        overall_v1=book("v1"), overall=book("overall"), sector_leaders=book("sector_leaders"),
+        engine=engine, overall_v1=book("v1"), overall=book("overall"), sector_leaders=book("sector_leaders"),
         potential={str(h): book(f"potential_{h}") for h in (hold, *POT_HOLDS)},
         by_type={k: stats(g) for k, g in ov.groupby("type")},
         recent=json.loads(ov.sort_values("date").tail(25).round(4).to_json(orient="records")),
@@ -658,7 +750,21 @@ def run(args):
         else:
             today_status = "not_published"      # NSE 404: not uploaded yet, or market holiday
         run_log = ([dict(time=f"{now:%Y-%m-%d %H:%M}", status=today_status, asof=f"{asof:%Y-%m-%d}")] + run_log)[:20]
-    bt = None if args.no_backtest else backtest(full_hist, sec, args)
+    names = {} if args.demo else load_names(cache)
+    bench = None if args.demo else load_index(cache, full_hist.date.unique())
+    P = eng.make_panels(full_hist, bench)
+    ereg, ecands = eng.evaluate(df, secs, P, asof, names)
+    epicks, ewatch = eng.select(ecands, ereg)
+    jr = lambda d_: json.loads(d_.to_json(orient="records")) if len(d_) else []
+    swing_report = dict(
+        asof=f"{asof:%Y-%m-%d}", price_timestamp=f"NSE end-of-day close, {asof:%d-%b-%Y}", source="NSE daily bhavcopy (price, volume, delivery), "
+        "bulk/block deals, NSE index file; sector map from niftyindices constituents", regime=ereg, picks=jr(epicks), watch=jr(ewatch),
+        message=eng.NO_SETUP_MSG if not len(epicks) else "", benchmark=P["bench_src"],
+        assumptions="End-of-day data only (no intraday/live quotes). Entry assumed near next session; stops/targets are rule-based from "
+                    "technical invalidation, ATR and resistance. Score is out of 80 available points rescaled to 100 because fundamentals are not available.",
+        limitations="No fundamentals, results, pledging or news were checked. No survivorship-free universe. Costs/slippage are modelled only in the backtest. "
+                    "All decisions need your own approval; this is research support, not advice.")
+    bt = None if args.no_backtest else backtest(full_hist, sec, args, P)
 
     mkt = dict(
         run_date=f"{now:%Y-%m-%d}", today_status=today_status, run_log=run_log,
@@ -681,16 +787,25 @@ def run(args):
         safe=top(df.is_safe, "composite", 25),
         swing=top(df.is_swing, "composite", 25),
         leaders=rec(df.sort_values("composite", ascending=False).head(60)),
+        swing_report=swing_report,
         backtest=bt,
     )
     (out / "latest.json").write_text(json.dumps(payload, indent=1))
     hdir = out / "history"; hdir.mkdir(exist_ok=True)
     (hdir / f"{asof:%Y%m%d}.json").write_text(json.dumps(dict(meta=mkt, top5_overall=top5_overall, top5=top5)))
+    pd.DataFrame(swing_report["picks"]).to_csv(out / "swing_report.csv", index=False)
     for k in ("top5_overall", "potential_top5", "potential_by_sector", "top5", "by_sector", "whales", "hype", "safe", "swing"):
         pd.DataFrame(payload[k]).to_csv(out / f"{k}.csv", index=False)
     print(f"Top sectors: {top_sectors}")
     print("Potential (low, turning):", [(r["symbol"], r["potential_score"]) for r in potential_top5], "| confirmed", int(df.is_potential.sum()), "early", int((df.potential_pool & ~df.is_potential).sum()))
     print("Top 5 overall:", [(r["symbol"], r["pick_type"]) for r in top5_overall])
+    print(f"AI Swing Report: regime {ereg['label']} ({ereg['points']:+d} pts, cap {ereg['max_picks']}) | "
+          f"BUY {len(epicks)} WAIT {len(ewatch)} | candidates {len(ecands)}")
+    for _, r in epicks.iterrows():
+        print(f"   {r.symbol:12s} {r.setup:22s} score {r.score} entry {r.entry_lo}-{r.entry_hi} SL {r.stop} T1 {r.t1} T2 {r.t2} RR {r.rr2}")
+    if bt and bt.get("engine"):
+        e_ = bt["engine"]
+        print("Engine backtest by setup:", {k: (v["trades"], v["win_rate"], v["avg_ret"], v["profit_factor"]) for k, v in e_["by_setup"].items()})
     if bt:
         rows = {"Before (v1)": bt["overall_v1"], "After (v2)": bt["overall"],
                 **{f"Potential {h}d": v for h, v in bt["potential"].items()}}
