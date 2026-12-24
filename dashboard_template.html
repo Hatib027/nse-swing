@@ -38,7 +38,7 @@ input[type=number],input[type=file],input[type=text]{font:inherit;color:var(--tx
 .st-BUY{background:#d9f3e4;color:#0b6b3a}.st-WAIT{background:#fdecc4;color:#8a5b00}.st-AVOID{background:#fbdcd9;color:#9b241c}
 </style></head><body><div class="wrap">
 <header><div><h1>NSE Swing Dashboard</h1><div class="sub" id="sub"></div></div>
-<div class="sub">Auto-updated every trading evening. <button class="run" onclick="runBot()">▶ Run bot now</button> <a href="#" onclick="forgetToken();return false" style="color:var(--mu)">forget token</a><div id="runmsg"></div></div></header>
+<div class="sub">Auto-updated every trading evening. <a href="/api/portfolio" style="color:var(--b);font-weight:600" title="Log in with Zerodha (read-only) to analyse your holdings">My portfolio →</a> <button class="run" onclick="runBot()">▶ Run bot now</button> <a href="#" onclick="forgetToken();return false" style="color:var(--mu)">forget token</a><div id="runmsg"></div></div></header>
 <div id="run"></div>
 <div id="status"></div>
 <div id="banner"></div>

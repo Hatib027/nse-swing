@@ -51,3 +51,11 @@ Official Zerodha Kite Connect login: Zerodha's own page asks for your password/T
 2. `python kite_portfolio.py --site https://YOUR-SITE.vercel.app` (it reads `universe.json` the bot publishes) and follow the prompts.
 3. Opens `portfolio_report.html` (private: holdings, status per stock, trail stops, sector/concentration warnings). Never commit or publish it.
 It cannot place or modify orders.
+
+### Portfolio on the deployed site (no localhost)
+`api/portfolio.py` is a Vercel serverless function. Setup once:
+1. Kite developer console -> your app -> **Redirect URL** = `https://YOUR-DOMAIN/api/portfolio` (your real Vercel domain).
+2. Vercel -> Project -> Settings -> Environment Variables: `KITE_API_KEY` and `KITE_API_SECRET` (never put them in code or GitHub). Redeploy.
+3. Open the dashboard -> **My portfolio →** (or `/api/portfolio`). Zerodha's own page asks for your user ID, password and TOTP; you are sent back
+   to a private, read-only report. Nothing is stored; the function cannot place orders; only your own Zerodha client ID can log in to your app.
+`kite_portfolio.py` is the optional command-line version of the same analysis.
