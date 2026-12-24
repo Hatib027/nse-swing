@@ -4,6 +4,11 @@
   "today_status": "not_published",
   "run_log": [
    {
+    "time": "2026-12-25 01:51",
+    "status": "not_published",
+    "asof": "2026-12-24"
+   },
+   {
     "time": "2026-12-25 01:19",
     "status": "not_published",
     "asof": "2026-12-24"
@@ -97,15 +102,10 @@
     "time": "2026-12-21 19:30",
     "status": "published",
     "asof": "2026-12-21"
-   },
-   {
-    "time": "2026-12-21 19:01",
-    "status": "published",
-    "asof": "2026-12-21"
    }
   ],
   "asof": "2026-12-24",
-  "generated": "2026-12-25 01:34 IST",
+  "generated": "2026-12-25 02:05 IST",
   "universe": 1422,
   "advancers": 488,
   "decliners": 929,
@@ -124,7 +124,7 @@
   "size_mult": 1.0,
   "deals_used": 845,
   "sessions": 300,
-  "new_session": true,
+  "new_session": false,
   "warnings": [
    "! engine backtest 2026-07-10: cannot convert float NaN to integer",
    "! engine backtest 2026-07-20: cannot convert float NaN to integer",
