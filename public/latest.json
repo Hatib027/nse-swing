@@ -4,7 +4,7 @@
   "today_status": "not_published",
   "run_log": [
    {
-    "time": "2026-12-25 01:01",
+    "time": "2026-12-25 01:19",
     "status": "not_published",
     "asof": "2026-12-24"
    },
@@ -105,7 +105,7 @@
    }
   ],
   "asof": "2026-12-24",
-  "generated": "2026-12-25 01:18 IST",
+  "generated": "2026-12-25 01:34 IST",
   "universe": 1422,
   "advancers": 488,
   "decliners": 929,
