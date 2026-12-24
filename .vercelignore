@@ -1,13 +1,4 @@
 data
 out
 __pycache__
-nse_scanner.py
-swing_engine.py
-demo_data.py
-build_site.py
-init.py
-notify.py
-kite_portfolio.py
-dashboard.html
-dashboard_template.html
-PROMPT.md
+
