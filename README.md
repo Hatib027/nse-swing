@@ -43,3 +43,11 @@ First tab of the dashboard. Implements the written spec on the free NSE end-of-d
 
 Zerodha/Kite Connect is intentionally **not** used: its access token expires every morning and needs an interactive login (never give an AI or a script your
 Kite password/OTP), and the free NSE end-of-day files already contain everything a daily swing report needs. Research support only — not investment advice.
+
+## Portfolio analyzer (`kite_portfolio.py`, read-only, runs on YOUR computer)
+Official Zerodha Kite Connect login: Zerodha's own page asks for your password/TOTP; this script never sees them.
+1. developers.kite.trade -> Create app -> plan **Personal (free)** is enough (holdings/positions API; no historical or live data needed).
+   Redirect URL: `http://localhost`. Copy the API key and secret (keep the secret out of GitHub).
+2. `python kite_portfolio.py --site https://YOUR-SITE.vercel.app` (it reads `universe.json` the bot publishes) and follow the prompts.
+3. Opens `portfolio_report.html` (private: holdings, status per stock, trail stops, sector/concentration warnings). Never commit or publish it.
+It cannot place or modify orders.

@@ -776,6 +776,14 @@ def run(args):
         deals_used=int(len(deals)) if deals is not None else 0,
         sessions=int(hist.date.nunique()), new_session=(prev != f"{asof:%Y-%m-%d}"), warnings=WARN[:8],
     )
+    # per-stock snapshot (public market data only, NO personal data) used by kite_portfolio.py to judge your holdings
+    emap = {r.symbol: (r.status, int(r.score), r.setup) for r in ecands.itertuples()} if len(ecands) else {}
+    ucols = ["symbol", "sector", "sector_status", "close", "ret1", "ret5", "ret21", "rsi", "atr", "atr_pct", "ema10", "ema20",
+             "ema50", "trend_score", "safety_score", "composite", "hype", "whale", "turnover_cr", "stop", "t2"]
+    uni = json.loads(df[ucols].round(4).to_json(orient="records"))
+    for u in uni:
+        u["engine"] = dict(zip(("status", "score", "setup"), emap[u["symbol"]])) if u["symbol"] in emap else None
+    (out / "universe.json").write_text(json.dumps(dict(asof=f"{asof:%Y-%m-%d}", rows=uni), separators=(",", ":")))
     payload = dict(
         meta=mkt,
         sectors=json.loads(secs.reset_index().round(4).to_json(orient="records")),
