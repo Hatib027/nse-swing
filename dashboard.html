@@ -8,222 +8,395 @@
   <meta name="claude:search"
     content="A stock-market dashboard for Indian NSE equities. It ranks sectors by one-month momentum and lists whale-accumulation, hype, safe-trend and swing-trade stocks with entry, stop and target levels. Tabbed sortable tables with a light and dark theme. Also known as a swing trading scanner.">
   <style>
+    /* ───────────── Design tokens ───────────── */
     :root {
-      --bg: #f6f7f9;
-      --card: #fff;
-      --tx: #14171c;
-      --mu: #6b7380;
-      --bd: #e3e6ea;
+      --bg: #f4f6fa;
+      --bg-2: #eef1f7;
+      --surface: #ffffff;
+      --surface-2: #fafbfd;
+      --tx: #0f1419;
+      --tx-2: #3d4a5c;
+      --mu: #6b7688;
+      --bd: #e4e8ef;
+      --bd-2: #d3dae4;
       --g: #0f9d58;
+      --g-bg: #d9f3e4;
+      --g-tx: #0b6b3a;
       --r: #d93025;
+      --r-bg: #fbdcd9;
+      --r-tx: #9b241c;
       --a: #e8a100;
-      --b: #2563eb
+      --a-bg: #fdecc4;
+      --a-tx: #8a5b00;
+      --b: #2563eb;
+      --b-bg: #dbe8ff;
+      --b-tx: #1c4fb8;
+      --shadow-sm: 0 1px 2px rgba(15, 20, 25, .04), 0 1px 3px rgba(15, 20, 25, .06);
+      --shadow-md: 0 4px 12px rgba(15, 20, 25, .06), 0 2px 4px rgba(15, 20, 25, .04);
+      --shadow-lg: 0 12px 32px rgba(15, 20, 25, .10), 0 4px 8px rgba(15, 20, 25, .05);
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-full: 999px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     }
 
-    @media(prefers-color-scheme:dark) {
+    @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0f1216;
-        --card: #171b21;
-        --tx: #e8ebef;
-        --mu: #8b94a1;
-        --bd: #262c35;
+        --bg: #0b0e13;
+        --bg-2: #0f131a;
+        --surface: #161b23;
+        --surface-2: #1c222c;
+        --tx: #eef1f5;
+        --tx-2: #c5ccd6;
+        --mu: #8792a3;
+        --bd: #232a35;
+        --bd-2: #2e3644;
         --g: #34c27a;
+        --g-bg: #12331f;
+        --g-tx: #6ee7a8;
         --r: #f0605a;
+        --r-bg: #3a1717;
+        --r-tx: #ff8a85;
         --a: #f2b533;
-        --b: #6b9cff
+        --a-bg: #3a2e0a;
+        --a-tx: #ffcf6b;
+        --b: #6b9cff;
+        --b-bg: #152447;
+        --b-tx: #9bbcff;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px rgba(0, 0, 0, .35);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, .35), 0 2px 4px rgba(0, 0, 0, .25);
+        --shadow-lg: 0 12px 32px rgba(0, 0, 0, .45), 0 4px 8px rgba(0, 0, 0, .3);
       }
     }
 
-    * {
-      box-sizing: border-box
+    /* ───────────── Reset ───────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
       margin: 0;
       background: var(--bg);
+      background-image: radial-gradient(1200px 600px at 50% -200px, var(--bg-2), transparent 70%);
       color: var(--tx);
-      font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif
+      font: 14px/1.5 var(--font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
+    a {
+      color: var(--b);
+      text-decoration: none;
+      transition: color .15s ease;
+    }
+
+    a:hover {
+      color: var(--b-tx);
+      text-decoration: underline;
+    }
+
+    /* ───────────── Layout ───────────── */
     .wrap {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 18px
+      padding: var(--space-6) var(--space-5) var(--space-8);
     }
 
     header {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
+      gap: var(--space-4);
+      align-items: flex-start;
       justify-content: space-between;
-      margin-bottom: 14px
+      margin-bottom: var(--space-5);
     }
 
     h1 {
-      font-size: 20px;
-      margin: 0
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin: 0;
+      line-height: 1.2;
     }
 
     .sub {
       color: var(--mu);
-      font-size: 12px
+      font-size: 12px;
+      line-height: 1.5;
     }
 
-    .banner {
-      background: #fff4d6;
-      color: #6b4e00;
-      border: 1px solid #f0d890;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      font-size: 13px
-    }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px
-    }
-
-    .k {
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-radius: 10px;
-      padding: 10px 12px
-    }
-
-    .k b {
-      display: block;
-      font-size: 20px
-    }
-
-    .k span {
-      color: var(--mu);
-      font-size: 12px
-    }
-
+    /* ───────────── Cards ───────────── */
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--bd);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      margin-bottom: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
     }
 
     .card h2 {
       font-size: 15px;
-      margin: 0 0 2px
+      font-weight: 650;
+      letter-spacing: -.01em;
+      margin: 0 0 2px;
     }
 
     .card p.d {
-      margin: 0 0 10px;
+      margin: 0 0 var(--space-3);
       color: var(--mu);
-      font-size: 12px
+      font-size: 12px;
+      line-height: 1.55;
     }
 
+    /* ───────────── Banners ───────────── */
+    .banner {
+      background: var(--a-bg);
+      color: var(--a-tx);
+      border: 1px solid color-mix(in srgb, var(--a) 30%, transparent);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: var(--space-3);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .off {
+      border: 2px solid var(--r);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      color: var(--r);
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--r-bg);
+    }
+
+    /* ───────────── KPIs ───────────── */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .k {
+      background: var(--surface);
+      border: 1px solid var(--bd);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .k::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--b);
+      opacity: .8;
+    }
+
+    .k:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .k b {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+    }
+
+    .k span {
+      color: var(--mu);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    /* ───────────── Tabs ───────────── */
     .tabs {
       display: flex;
-      gap: 6px;
+      gap: var(--space-1);
       flex-wrap: wrap;
-      margin-bottom: 10px
+      margin-bottom: var(--space-4);
+      padding: var(--space-1);
+      background: var(--bg-2);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--bd);
+      width: fit-content;
+      max-width: 100%;
     }
 
     .tabs button {
-      border: 1px solid var(--bd);
-      background: var(--card);
-      color: var(--tx);
-      border-radius: 999px;
-      padding: 6px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--mu);
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
       cursor: pointer;
-      font: inherit
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      transition: all .18s ease;
+      white-space: nowrap;
+    }
+
+    .tabs button:hover {
+      color: var(--tx);
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
     }
 
     .tabs button.on {
-      background: var(--b);
-      border-color: var(--b);
-      color: #fff
+      background: var(--surface);
+      color: var(--b);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ───────────── Tables ───────────── */
+    .scroll {
+      overflow: auto;
+      max-height: 560px;
+      border-radius: var(--radius);
+      border: 1px solid var(--bd);
+      background: var(--surface);
     }
 
     table {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 13px
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
     }
 
     th,
     td {
       text-align: right;
-      padding: 6px 8px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--bd);
-      white-space: nowrap
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     th:first-child,
     td:first-child,
     th.l,
     td.l {
-      text-align: left
+      text-align: left;
     }
 
     th {
       color: var(--mu);
       font-weight: 600;
-      font-size: 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
       cursor: pointer;
       position: sticky;
       top: 0;
-      background: var(--card)
+      background: var(--surface-2);
+      z-index: 2;
+      user-select: none;
+      transition: color .15s ease;
     }
 
-    .scroll {
-      overflow-x: auto;
-      max-height: 520px
+    th:hover {
+      color: var(--tx);
     }
 
+    tbody tr {
+      transition: background .12s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-2);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tr.zero td {
+      opacity: .4;
+    }
+
+    /* ───────────── Colors ───────────── */
     .up {
-      color: var(--g)
+      color: var(--g);
+      font-weight: 550;
     }
 
     .dn {
-      color: var(--r)
+      color: var(--r);
+      font-weight: 550;
     }
 
+    /* ───────────── Pills ───────────── */
     .pill {
       display: inline-block;
-      padding: 1px 8px;
-      border-radius: 999px;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
       font-size: 11px;
-      font-weight: 600
+      font-weight: 650;
+      letter-spacing: .01em;
+      line-height: 1.5;
     }
 
     .LEADING {
-      background: #d9f3e4;
-      color: #0b6b3a
+      background: var(--g-bg);
+      color: var(--g-tx);
     }
 
     .IMPROVING {
-      background: #dbe8ff;
-      color: #1c4fb8
+      background: var(--b-bg);
+      color: var(--b-tx);
     }
 
     .WEAKENING {
-      background: #fdecc4;
-      color: #8a5b00
+      background: var(--a-bg);
+      color: var(--a-tx);
     }
 
     .LAGGING {
-      background: #fbdcd9;
-      color: #9b241c
+      background: var(--r-bg);
+      color: var(--r-tx);
     }
 
+    /* ───────────── Bars ───────────── */
     .bar {
       height: 8px;
-      border-radius: 4px;
+      border-radius: var(--radius-full);
       background: var(--bd);
       position: relative;
-      min-width: 90px
+      min-width: 90px;
+      overflow: hidden;
     }
 
     .bar i {
@@ -231,31 +404,316 @@
       left: 0;
       top: 0;
       bottom: 0;
-      border-radius: 4px
+      border-radius: var(--radius-full);
+      transition: width .4s cubic-bezier(.4, 0, .2, 1);
     }
 
+    /* ───────────── Sector rows ───────────── */
     .sec {
       display: grid;
-      grid-template-columns: 130px 1fr 90px;
-      gap: 8px;
+      grid-template-columns: 150px 1fr 110px;
+      gap: var(--space-3);
       align-items: center;
-      margin: 5px 0
+      margin: 6px 0;
     }
 
-    .foot {
+    .sec>div:first-child {
+      font-weight: 550;
+      font-size: 13px;
+    }
+
+    /* ───────────── Buttons ───────────── */
+    .run {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: var(--space-2);
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      background: var(--b);
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 2px 6px color-mix(in srgb, var(--b) 30%, transparent);
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    }
+
+    .run:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--b) 40%, transparent);
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .run:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--b) 30%, transparent);
+    }
+
+    /* ───────────── Report cards ───────────── */
+    .rc {
+      background: var(--surface);
+      border: 1px solid var(--bd);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      margin-bottom: var(--space-3);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s ease;
+    }
+
+    .rc:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .rc h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rc h3 .sub {
+      font-weight: 400;
+    }
+
+    .rc .g {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-2);
+      margin: var(--space-3) 0;
+    }
+
+    .rc .g div {
+      background: var(--bg-2);
+      border: 1px solid var(--bd);
+      border-radius: var(--radius);
+      padding: 8px 11px;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .rc .g div:hover {
+      border-color: var(--bd-2);
+      background: var(--surface-2);
+    }
+
+    .rc .g b {
+      display: block;
+      font-size: 15px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+
+    .rc .g span {
       color: var(--mu);
       font-size: 11px;
-      margin-top: 10px
+      line-height: 1.4;
+      display: block;
     }
 
+    .rc ul {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .rc .lbl {
+      color: var(--mu);
+      font-size: 10px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    /* ───────────── Status badges ───────────── */
+    .st {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+
+    .st-BUY {
+      background: var(--g-bg);
+      color: var(--g-tx);
+    }
+
+    .st-WAIT {
+      background: var(--a-bg);
+      color: var(--a-tx);
+    }
+
+    .st-AVOID {
+      background: var(--r-bg);
+      color: var(--r-tx);
+    }
+
+    /* ───────────── Inputs ───────────── */
+    input[type=number],
     input[type=file],
     input[type=text] {
       font: inherit;
+      font-size: 13px;
       color: var(--tx);
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-radius: 6px;
-      padding: 4px 6px
+      background: var(--surface);
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    input[type=number]:focus,
+    input[type=text]:focus {
+      outline: none;
+      border-color: var(--b);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--b) 18%, transparent);
+    }
+
+    input[type=checkbox] {
+      accent-color: var(--b);
+      width: 15px;
+      height: 15px;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+
+    /* ───────────── Size card ───────────── */
+    .size {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    .size label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tx-2);
+    }
+
+    .size input[type=number] {
+      width: 100px;
+    }
+
+    .size .sub {
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    /* ───────────── Footer ───────────── */
+    .foot {
+      color: var(--mu);
+      font-size: 11px;
+      line-height: 1.6;
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--bd);
+    }
+
+    /* ───────────── Header actions ───────────── */
+    header>div:last-child {
+      text-align: right;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    header>div:last-child .run {
+      margin-left: 0;
+    }
+
+    #runmsg {
+      font-size: 12px;
+      color: var(--mu);
+    }
+
+    /* ───────────── Responsive ───────────── */
+    @media (max-width: 720px) {
+      .wrap {
+        padding: var(--space-4) var(--space-3) var(--space-6);
+      }
+
+      .sec {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .sec>div:last-child {
+        text-align: left !important;
+      }
+
+      .tabs {
+        border-radius: var(--radius);
+      }
+
+      .tabs button {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      header>div:last-child {
+        align-items: flex-start;
+        text-align: left;
+      }
+
+      .rc .g {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      }
+    }
+
+    /* ───────────── Reduced motion ───────────── */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    /* ───────────── Print ───────────── */
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .card,
+      .rc,
+      .k {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .run,
+      .tabs {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -267,44 +725,81 @@
         <h1>NSE Swing Dashboard</h1>
         <div class="sub" id="sub"></div>
       </div>
-      <div class="sub">Auto-updated every trading evening — nothing to upload.</div>
+      <div class="sub">Auto-updated every trading evening. <a href="/api/portfolio"
+          title="Log in with Zerodha (read-only) to analyse your holdings">My
+          portfolio →</a> <button class="run" onclick="runBot()">▶ Run bot now</button> <a href="#"
+          onclick="forgetToken();return false" style="color:var(--mu)">forget token</a>
+        <div id="runmsg"></div>
+      </div>
     </header>
+    <div id="run"></div>
+    <div id="status"></div>
     <div id="banner"></div>
+    <div id="regime"></div>
+    <div id="nodata"></div>
+    <div class="card size"><label>Account Size ₹ <input type="number" id="acct" min="1000" step="1000"></label>
+      <label>Max Risk per Trade % <input type="number" id="risk" min="0.1" max="5" step="0.1"></label>
+      <label><input type="checkbox" id="hide0"> Hide Qty 0</label>
+      <div class="sub" id="sizenote"></div>
+    </div>
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <h2>Sector momentum (last ~1 month)</h2>
-      <p class="d">Score blends 21-day return, 5-day return, % stocks above 50-EMA and money-flow. Top 5 sectors feed
-        the Safe and Swing lists.</p>
+      <p class="d">Score blends 21-day return, 5-day return, % stocks above 50-EMA and money-flow. Under each sector:
+        its top 5 stocks (hover for buy / stop / target).</p>
       <div id="sectors"></div>
     </div>
     <div class="card" id="bt"></div>
+    <div class="card" id="bt2"></div>
+    <div class="card">
+      <h2>Today's bot runs and history</h2>
+      <div class="scroll" id="actions">
+        <p class="sub" style="padding:12px">Loading from GitHub…</p>
+      </div>
+      <h2 style="margin-top:16px">Earlier data checks</h2>
+      <div class="scroll" id="hist"></div>
+    </div>
     <div class="card">
       <div class="tabs" id="tabs"></div>
       <h2 id="th"></h2>
       <p class="d" id="td"></p>
-      <div class="scroll">
+      <div class="scroll" id="tblwrap">
         <table id="tbl"></table>
       </div>
+      <div id="report"></div>
       <div class="foot">Whale = inferred from volume spike + delivery spike + large average trade size + accumulation
         days (not identities). Hype = price/volume frenzy with low delivery. Targets are rule-based from ATR and recent
         swing low (stop = tighter of 1.5×ATR or 10-day low); T1/T2/T3 = 1.5R / 2.5R / 4R. Not investment advice.</div>
     </div>
   </div>
   <script>
-    let D = { "meta": { "asof": "2026-12-18", "generated": "2026-12-21 11:08 IST", "universe": 112, "advancers": 60, "decliners": 52, "pct_above_ema50": 61.6, "top_sectors": ["Energy", "Auto", "Metal", "Realty", "Fin Services"], "demo": true, "capital": 500000, "risk_pct": 1.0, "deals_used": 4 }, "sectors": [{ "sector": "Energy", "stocks": 10, "ret21": 0.0396, "ret5": 0.0197, "breadth50": 0.9, "flow": 1.1486, "whales": 1, "hype": 2, "deliv": 53.49, "score": 88.0, "status": "LEADING" }, { "sector": "Auto", "stocks": 12, "ret21": 0.041, "ret5": 0.0307, "breadth50": 0.75, "flow": 1.0852, "whales": 0, "hype": 0, "deliv": 52.805, "score": 86.0, "status": "LEADING" }, { "sector": "Metal", "stocks": 12, "ret21": 0.0471, "ret5": 0.0102, "breadth50": 0.8333, "flow": 1.1409, "whales": 1, "hype": 0, "deliv": 47.575, "score": 84.0, "status": "LEADING" }, { "sector": "Realty", "stocks": 10, "ret21": 0.0057, "ret5": 0.0194, "breadth50": 0.8, "flow": 0.9797, "whales": 0, "hype": 0, "deliv": 52.89, "score": 55.0, "status": "IMPROVING" }, { "sector": "Fin Services", "stocks": 12, "ret21": 0.0098, "ret5": 0.0071, "breadth50": 0.5833, "flow": 1.0307, "whales": 0, "hype": 0, "deliv": 49.54, "score": 51.0, "status": "LAGGING" }, { "sector": "IT", "stocks": 14, "ret21": 0.0229, "ret5": 0.0082, "breadth50": 0.5, "flow": 0.9938, "whales": 1, "hype": 1, "deliv": 49.25, "score": 49.0, "status": "LAGGING" }, { "sector": "Pharma", "stocks": 12, "ret21": 0.0078, "ret5": 0.0165, "breadth50": 0.6667, "flow": 0.9292, "whales": 0, "hype": 0, "deliv": 51.845, "score": 48.0, "status": "IMPROVING" }, { "sector": "Bank", "stocks": 12, "ret21": -0.0151, "ret5": 0.0203, "breadth50": 0.5, "flow": 1.0257, "whales": 0, "hype": 0, "deliv": 51.045, "score": 47.0, "status": "IMPROVING" }, { "sector": "FMCG", "stocks": 10, "ret21": -0.0235, "ret5": 0.0115, "breadth50": 0.5, "flow": 0.9839, "whales": 0, "hype": 0, "deliv": 52.82, "score": 32.0, "status": "LAGGING" }, { "sector": "Media", "stocks": 8, "ret21": -0.0528, "ret5": -0.0102, "breadth50": 0.0, "flow": 0.9297, "whales": 0, "hype": 0, "deliv": 55.43, "score": 12.0, "status": "LAGGING" }], "top5_overall": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 0 }, { "symbol": "ENE10", "sector": "Energy", "sector_status": "LEADING", "close": 2073.63, "ret1": -0.0162, "ret5": 0.032, "ret21": 0.0381, "rsi": 56.4353, "atr_pct": 0.0194, "vol_ratio": 2.6138, "deliv_per": 83.56, "deliv_ratio": 1.3271, "ats_ratio": 1.4011, "acc_days10": 5, "turnover_cr": 776.9058, "deal_net_cr": 82.9452, "whale_score": 38.5, "hype_score": 32.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 82.2, "whale": false, "hype": false, "is_safe": true, "is_swing": true, "entry": 2073.63, "stop": 2013.15, "t1": 2164.35, "t2": 2224.83, "t3": 2315.55, "risk_pct": 2.92, "qty": 82.0, "capital_used": 170038.0, "pick_type": "SWING", "rank_in_sector": 0 }, { "symbol": "IT07", "sector": "IT", "sector_status": "LAGGING", "close": 131.58, "ret1": 0.0098, "ret5": 0.022, "ret21": 0.1156, "rsi": 66.5962, "atr_pct": 0.0181, "vol_ratio": 1.9629, "deliv_per": 64.95, "deliv_ratio": 1.3647, "ats_ratio": 1.4607, "acc_days10": 3, "turnover_cr": 63.1151, "deal_net_cr": 5.2632, "whale_score": 67.8, "hype_score": 24.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 81.8, "whale": true, "hype": false, "is_safe": false, "is_swing": true, "entry": 131.58, "stop": 128.0, "t1": 136.95, "t2": 140.52, "t3": 145.89, "risk_pct": 2.72, "qty": 1397.0, "capital_used": 183817.0, "pick_type": "SWING", "rank_in_sector": 0 }, { "symbol": "AUT08", "sector": "Auto", "sector_status": "LEADING", "close": 4486.89, "ret1": -0.0134, "ret5": 0.0413, "ret21": 0.0831, "rsi": 62.3603, "atr_pct": 0.0214, "vol_ratio": 1.9181, "deliv_per": 27.6, "deliv_ratio": 0.642, "ats_ratio": 1.0042, "acc_days10": 0, "turnover_cr": 426.3494, "deal_net_cr": 0.0, "whale_score": 9.7, "hype_score": 49.8, "trend_score": 100.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 71.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 4486.89, "stop": 4343.05, "t1": 4702.64, "t2": 4846.48, "t3": 5062.23, "risk_pct": 3.21, "qty": 34.0, "capital_used": 152554.0, "pick_type": "SWING", "rank_in_sector": 0 }, { "symbol": "AUT11", "sector": "Auto", "sector_status": "LEADING", "close": 1693.93, "ret1": 0.016, "ret5": 0.0566, "ret21": 0.0672, "rsi": 74.2685, "atr_pct": 0.0189, "vol_ratio": 1.3271, "deliv_per": 42.13, "deliv_ratio": 1.0753, "ats_ratio": 1.0658, "acc_days10": 1, "turnover_cr": 153.9988, "deal_net_cr": 0.0, "whale_score": 23.4, "hype_score": 32.5, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 74.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1693.93, "stop": 1645.93, "t1": 1765.93, "t2": 1813.92, "t3": 1885.92, "risk_pct": 2.83, "qty": 104.0, "capital_used": 176169.0, "pick_type": "SAFE", "rank_in_sector": 0 }], "top5": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 0 }, { "symbol": "AUT08", "sector": "Auto", "sector_status": "LEADING", "close": 4486.89, "ret1": -0.0134, "ret5": 0.0413, "ret21": 0.0831, "rsi": 62.3603, "atr_pct": 0.0214, "vol_ratio": 1.9181, "deliv_per": 27.6, "deliv_ratio": 0.642, "ats_ratio": 1.0042, "acc_days10": 0, "turnover_cr": 426.3494, "deal_net_cr": 0.0, "whale_score": 9.7, "hype_score": 49.8, "trend_score": 100.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 71.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 4486.89, "stop": 4343.05, "t1": 4702.64, "t2": 4846.48, "t3": 5062.23, "risk_pct": 3.21, "qty": 34.0, "capital_used": 152554.0, "pick_type": "SWING", "rank_in_sector": 0 }, { "symbol": "MET05", "sector": "Metal", "sector_status": "LEADING", "close": 5363.56, "ret1": -0.0283, "ret5": -0.0117, "ret21": 0.1174, "rsi": 58.88, "atr_pct": 0.0248, "vol_ratio": 1.4458, "deliv_per": 40.81, "deliv_ratio": 0.9261, "ats_ratio": 1.0094, "acc_days10": 1, "turnover_cr": 1381.4341, "deal_net_cr": 0.0, "whale_score": 6.7, "hype_score": 23.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5363.56, "stop": 5164.37, "t1": 5662.34, "t2": 5861.53, "t3": 6160.31, "risk_pct": 3.71, "qty": 25.0, "capital_used": 134089.0, "pick_type": "SAFE", "rank_in_sector": 0 }, { "symbol": "REA07", "sector": "Realty", "sector_status": "IMPROVING", "close": 624.35, "ret1": 0.0158, "ret5": 0.054, "ret21": 0.0462, "rsi": 62.025, "atr_pct": 0.0232, "vol_ratio": 1.158, "deliv_per": 54.91, "deliv_ratio": 0.9106, "ats_ratio": 0.9557, "acc_days10": 0, "turnover_cr": 35.7676, "deal_net_cr": 0.0, "whale_score": 12.0, "hype_score": 22.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 624.35, "stop": 602.61, "t1": 656.96, "t2": 678.7, "t3": 711.31, "risk_pct": 3.48, "qty": 229.0, "capital_used": 142976.0, "pick_type": "SAFE", "rank_in_sector": 0 }, { "symbol": "FIN12", "sector": "Fin Services", "sector_status": "LAGGING", "close": 1657.31, "ret1": 0.0081, "ret5": 0.0024, "ret21": 0.1003, "rsi": 65.1957, "atr_pct": 0.0188, "vol_ratio": 0.9422, "deliv_per": 55.86, "deliv_ratio": 1.1724, "ats_ratio": 0.8968, "acc_days10": 1, "turnover_cr": 493.893, "deal_net_cr": 0.0, "whale_score": 21.2, "hype_score": 9.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1657.31, "stop": 1610.66, "t1": 1727.29, "t2": 1773.94, "t3": 1843.92, "risk_pct": 2.81, "qty": 107.0, "capital_used": 177332.0, "pick_type": "SAFE", "rank_in_sector": 0 }], "by_sector": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "ENE10", "sector": "Energy", "sector_status": "LEADING", "close": 2073.63, "ret1": -0.0162, "ret5": 0.032, "ret21": 0.0381, "rsi": 56.4353, "atr_pct": 0.0194, "vol_ratio": 2.6138, "deliv_per": 83.56, "deliv_ratio": 1.3271, "ats_ratio": 1.4011, "acc_days10": 5, "turnover_cr": 776.9058, "deal_net_cr": 82.9452, "whale_score": 38.5, "hype_score": 32.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 82.2, "whale": false, "hype": false, "is_safe": true, "is_swing": true, "entry": 2073.63, "stop": 2013.15, "t1": 2164.35, "t2": 2224.83, "t3": 2315.55, "risk_pct": 2.92, "qty": 82.0, "capital_used": 170038.0, "pick_type": "SWING", "rank_in_sector": 2 }, { "symbol": "ENE07", "sector": "Energy", "sector_status": "LEADING", "close": 1170.64, "ret1": -0.0059, "ret5": -0.0013, "ret21": 0.0685, "rsi": 61.2646, "atr_pct": 0.0256, "vol_ratio": 0.8773, "deliv_per": 53.66, "deliv_ratio": 0.9543, "ats_ratio": 0.9074, "acc_days10": 1, "turnover_cr": 186.8107, "deal_net_cr": 0.0, "whale_score": 3.8, "hype_score": 8.8, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1170.64, "stop": 1125.69, "t1": 1238.07, "t2": 1283.02, "t3": 1350.44, "risk_pct": 3.84, "qty": 111.0, "capital_used": 129941.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "ENE05", "sector": "Energy", "sector_status": "LEADING", "close": 2216.16, "ret1": -0.022, "ret5": -0.0082, "ret21": 0.0353, "rsi": 59.7013, "atr_pct": 0.0222, "vol_ratio": 0.6688, "deliv_per": 53.32, "deliv_ratio": 1.0004, "ats_ratio": 0.9352, "acc_days10": 0, "turnover_cr": 202.4046, "deal_net_cr": 0.0, "whale_score": 0.7, "hype_score": 6.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2216.16, "stop": 2142.28, "t1": 2326.98, "t2": 2400.86, "t3": 2511.67, "risk_pct": 3.33, "qty": 67.0, "capital_used": 148483.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "ENE01", "sector": "Energy", "sector_status": "LEADING", "close": 1085.51, "ret1": 0.0084, "ret5": 0.0435, "ret21": 0.041, "rsi": 65.0783, "atr_pct": 0.0194, "vol_ratio": 1.3967, "deliv_per": 55.12, "deliv_ratio": 1.0988, "ats_ratio": 0.9704, "acc_days10": 1, "turnover_cr": 295.6465, "deal_net_cr": 0.0, "whale_score": 22.5, "hype_score": 22.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 71.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1085.51, "stop": 1053.96, "t1": 1132.83, "t2": 1164.38, "t3": 1211.7, "risk_pct": 2.91, "qty": 158.0, "capital_used": 171511.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "AUT11", "sector": "Auto", "sector_status": "LEADING", "close": 1693.93, "ret1": 0.016, "ret5": 0.0566, "ret21": 0.0672, "rsi": 74.2685, "atr_pct": 0.0189, "vol_ratio": 1.3271, "deliv_per": 42.13, "deliv_ratio": 1.0753, "ats_ratio": 1.0658, "acc_days10": 1, "turnover_cr": 153.9988, "deal_net_cr": 0.0, "whale_score": 23.4, "hype_score": 32.5, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 74.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1693.93, "stop": 1645.93, "t1": 1765.93, "t2": 1813.92, "t3": 1885.92, "risk_pct": 2.83, "qty": 104.0, "capital_used": 176169.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "AUT02", "sector": "Auto", "sector_status": "LEADING", "close": 3253.28, "ret1": -0.0154, "ret5": 0.0267, "ret21": 0.0741, "rsi": 59.5109, "atr_pct": 0.0238, "vol_ratio": 0.7378, "deliv_per": 52.91, "deliv_ratio": 1.0665, "ats_ratio": 1.0353, "acc_days10": 0, "turnover_cr": 1101.9018, "deal_net_cr": 0.0, "whale_score": 3.3, "hype_score": 12.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3253.28, "stop": 3137.01, "t1": 3427.68, "t2": 3543.95, "t3": 3718.35, "risk_pct": 3.57, "qty": 43.0, "capital_used": 139891.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "AUT07", "sector": "Auto", "sector_status": "LEADING", "close": 2884.89, "ret1": 0.0155, "ret5": 0.0828, "ret21": 0.182, "rsi": 73.5192, "atr_pct": 0.0247, "vol_ratio": 1.2859, "deliv_per": 56.86, "deliv_ratio": 0.9864, "ats_ratio": 1.0664, "acc_days10": 0, "turnover_cr": 495.264, "deal_net_cr": 0.0, "whale_score": 14.1, "hype_score": 29.4, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2884.89, "stop": 2778.01, "t1": 3045.21, "t2": 3152.1, "t3": 3312.42, "risk_pct": 3.7, "qty": 46.0, "capital_used": 132705.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "AUT03", "sector": "Auto", "sector_status": "LEADING", "close": 1016.32, "ret1": 0.01, "ret5": 0.0274, "ret21": 0.074, "rsi": 74.4325, "atr_pct": 0.0185, "vol_ratio": 0.636, "deliv_per": 48.15, "deliv_ratio": 0.9891, "ats_ratio": 0.9734, "acc_days10": 1, "turnover_cr": 95.3766, "deal_net_cr": 0.0, "whale_score": 13.2, "hype_score": 13.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1016.32, "stop": 988.09, "t1": 1058.67, "t2": 1086.9, "t3": 1129.25, "risk_pct": 2.78, "qty": 177.0, "capital_used": 179889.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "AUT08", "sector": "Auto", "sector_status": "LEADING", "close": 4486.89, "ret1": -0.0134, "ret5": 0.0413, "ret21": 0.0831, "rsi": 62.3603, "atr_pct": 0.0214, "vol_ratio": 1.9181, "deliv_per": 27.6, "deliv_ratio": 0.642, "ats_ratio": 1.0042, "acc_days10": 0, "turnover_cr": 426.3494, "deal_net_cr": 0.0, "whale_score": 9.7, "hype_score": 49.8, "trend_score": 100.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 71.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 4486.89, "stop": 4343.05, "t1": 4702.64, "t2": 4846.48, "t3": 5062.23, "risk_pct": 3.21, "qty": 34.0, "capital_used": 152554.0, "pick_type": "SWING", "rank_in_sector": 5 }, { "symbol": "MET06", "sector": "Metal", "sector_status": "LEADING", "close": 6846.31, "ret1": 0.0363, "ret5": 0.0945, "ret21": 0.1809, "rsi": 85.0071, "atr_pct": 0.0215, "vol_ratio": 1.7676, "deliv_per": 69.6, "deliv_ratio": 1.1819, "ats_ratio": 1.5932, "acc_days10": 5, "turnover_cr": 1486.9735, "deal_net_cr": 0.0, "whale_score": 53.8, "hype_score": 36.6, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["not_extended"], "composite": 74.9, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 6846.31, "stop": 6625.52, "t1": 7177.49, "t2": 7398.28, "t3": 7729.46, "risk_pct": 3.22, "qty": 22.0, "capital_used": 150619.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "MET05", "sector": "Metal", "sector_status": "LEADING", "close": 5363.56, "ret1": -0.0283, "ret5": -0.0117, "ret21": 0.1174, "rsi": 58.88, "atr_pct": 0.0248, "vol_ratio": 1.4458, "deliv_per": 40.81, "deliv_ratio": 0.9261, "ats_ratio": 1.0094, "acc_days10": 1, "turnover_cr": 1381.4341, "deal_net_cr": 0.0, "whale_score": 6.7, "hype_score": 23.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5363.56, "stop": 5164.37, "t1": 5662.34, "t2": 5861.53, "t3": 6160.31, "risk_pct": 3.71, "qty": 25.0, "capital_used": 134089.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "MET04", "sector": "Metal", "sector_status": "LEADING", "close": 488.71, "ret1": -0.0036, "ret5": 0.0445, "ret21": 0.0662, "rsi": 59.3419, "atr_pct": 0.0221, "vol_ratio": 0.9625, "deliv_per": 43.99, "deliv_ratio": 0.956, "ats_ratio": 1.0156, "acc_days10": 1, "turnover_cr": 179.2387, "deal_net_cr": 0.0, "whale_score": 4.4, "hype_score": 24.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.9, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 488.71, "stop": 472.51, "t1": 513.01, "t2": 529.2, "t3": 553.5, "risk_pct": 3.31, "qty": 308.0, "capital_used": 150523.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "MET12", "sector": "Metal", "sector_status": "LEADING", "close": 4028.83, "ret1": -0.0251, "ret5": 0.0302, "ret21": 0.0088, "rsi": 57.5758, "atr_pct": 0.0247, "vol_ratio": 1.1938, "deliv_per": 49.33, "deliv_ratio": 1.0517, "ats_ratio": 0.996, "acc_days10": 0, "turnover_cr": 1240.9325, "deal_net_cr": 0.0, "whale_score": 3.8, "hype_score": 18.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 4028.83, "stop": 3879.53, "t1": 4252.78, "t2": 4402.08, "t3": 4626.03, "risk_pct": 3.71, "qty": 33.0, "capital_used": 132951.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "MET10", "sector": "Metal", "sector_status": "LEADING", "close": 5821.52, "ret1": -0.0158, "ret5": 0.0303, "ret21": 0.0281, "rsi": 54.6785, "atr_pct": 0.026, "vol_ratio": 0.9689, "deliv_per": 42.25, "deliv_ratio": 0.9739, "ats_ratio": 1.0411, "acc_days10": 0, "turnover_cr": 407.9619, "deal_net_cr": 0.0, "whale_score": 1.1, "hype_score": 23.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.1, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5821.52, "stop": 5594.88, "t1": 6161.48, "t2": 6388.12, "t3": 6728.08, "risk_pct": 3.89, "qty": 22.0, "capital_used": 128073.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "REA07", "sector": "Realty", "sector_status": "IMPROVING", "close": 624.35, "ret1": 0.0158, "ret5": 0.054, "ret21": 0.0462, "rsi": 62.025, "atr_pct": 0.0232, "vol_ratio": 1.158, "deliv_per": 54.91, "deliv_ratio": 0.9106, "ats_ratio": 0.9557, "acc_days10": 0, "turnover_cr": 35.7676, "deal_net_cr": 0.0, "whale_score": 12.0, "hype_score": 22.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 624.35, "stop": 602.61, "t1": 656.96, "t2": 678.7, "t3": 711.31, "risk_pct": 3.48, "qty": 229.0, "capital_used": 142976.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "REA09", "sector": "Realty", "sector_status": "IMPROVING", "close": 839.44, "ret1": 0.012, "ret5": 0.0319, "ret21": 0.0206, "rsi": 56.0072, "atr_pct": 0.0239, "vol_ratio": 1.2859, "deliv_per": 43.24, "deliv_ratio": 0.997, "ats_ratio": 0.9951, "acc_days10": 0, "turnover_cr": 335.342, "deal_net_cr": 0.0, "whale_score": 10.8, "hype_score": 26.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.7, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 839.44, "stop": 809.35, "t1": 884.58, "t2": 914.68, "t3": 959.82, "risk_pct": 3.59, "qty": 166.0, "capital_used": 139347.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "REA03", "sector": "Realty", "sector_status": "IMPROVING", "close": 3994.38, "ret1": -0.0159, "ret5": -0.0206, "ret21": 0.0735, "rsi": 65.1827, "atr_pct": 0.0206, "vol_ratio": 0.79, "deliv_per": 50.18, "deliv_ratio": 1.0535, "ats_ratio": 1.0054, "acc_days10": 1, "turnover_cr": 882.0248, "deal_net_cr": 0.0, "whale_score": 3.3, "hype_score": 7.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3994.38, "stop": 3882.5, "t1": 4162.2, "t2": 4274.08, "t3": 4441.9, "risk_pct": 2.8, "qty": 44.0, "capital_used": 175753.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "REA01", "sector": "Realty", "sector_status": "IMPROVING", "close": 642.18, "ret1": 0.0139, "ret5": 0.0225, "ret21": -0.0158, "rsi": 57.7664, "atr_pct": 0.0258, "vol_ratio": 1.4574, "deliv_per": 73.86, "deliv_ratio": 1.2179, "ats_ratio": 1.646, "acc_days10": 3, "turnover_cr": 328.8968, "deal_net_cr": 0.0, "whale_score": 51.2, "hype_score": 19.1, "trend_score": 60.0, "safety_score": 100.0, "safety_flags": [], "composite": 64.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 642.18, "stop": 617.31, "t1": 679.49, "t2": 704.36, "t3": 741.67, "risk_pct": 3.87, "qty": 201.0, "capital_used": 129078.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "REA05", "sector": "Realty", "sector_status": "IMPROVING", "close": 2339.43, "ret1": 0.0241, "ret5": 0.0463, "ret21": 0.2938, "rsi": 79.8571, "atr_pct": 0.0225, "vol_ratio": 1.0482, "deliv_per": 58.25, "deliv_ratio": 1.0678, "ats_ratio": 1.0758, "acc_days10": 1, "turnover_cr": 169.171, "deal_net_cr": 0.0, "whale_score": 18.1, "hype_score": 19.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 63.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2339.43, "stop": 2260.37, "t1": 2458.02, "t2": 2537.08, "t3": 2655.67, "risk_pct": 3.38, "qty": 63.0, "capital_used": 147384.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "FIN12", "sector": "Fin Services", "sector_status": "LAGGING", "close": 1657.31, "ret1": 0.0081, "ret5": 0.0024, "ret21": 0.1003, "rsi": 65.1957, "atr_pct": 0.0188, "vol_ratio": 0.9422, "deliv_per": 55.86, "deliv_ratio": 1.1724, "ats_ratio": 0.8968, "acc_days10": 1, "turnover_cr": 493.893, "deal_net_cr": 0.0, "whale_score": 21.2, "hype_score": 9.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1657.31, "stop": 1610.66, "t1": 1727.29, "t2": 1773.94, "t3": 1843.92, "risk_pct": 2.81, "qty": 107.0, "capital_used": 177332.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "FIN11", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2219.78, "ret1": 0.0159, "ret5": -0.0039, "ret21": 0.0133, "rsi": 54.7048, "atr_pct": 0.024, "vol_ratio": 1.3531, "deliv_per": 44.96, "deliv_ratio": 0.9312, "ats_ratio": 1.0901, "acc_days10": 1, "turnover_cr": 602.0634, "deal_net_cr": 0.0, "whale_score": 21.0, "hype_score": 18.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2219.78, "stop": 2139.7, "t1": 2339.89, "t2": 2419.97, "t3": 2540.08, "risk_pct": 3.61, "qty": 62.0, "capital_used": 137626.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "FIN02", "sector": "Fin Services", "sector_status": "LAGGING", "close": 1936.27, "ret1": 0.0135, "ret5": 0.0723, "ret21": 0.1376, "rsi": 78.6865, "atr_pct": 0.0206, "vol_ratio": 1.1922, "deliv_per": 41.26, "deliv_ratio": 0.9539, "ats_ratio": 1.0771, "acc_days10": 1, "turnover_cr": 516.1843, "deal_net_cr": 0.0, "whale_score": 16.9, "hype_score": 35.1, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1936.27, "stop": 1876.37, "t1": 2026.12, "t2": 2086.01, "t3": 2175.86, "risk_pct": 3.09, "qty": 83.0, "capital_used": 160710.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "FIN06", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2201.86, "ret1": 0.0247, "ret5": 0.1064, "ret21": 0.0858, "rsi": 67.4852, "atr_pct": 0.0229, "vol_ratio": 0.8587, "deliv_per": 42.2, "deliv_ratio": 1.0505, "ats_ratio": 1.044, "acc_days10": 1, "turnover_cr": 783.6538, "deal_net_cr": 0.0, "whale_score": 16.7, "hype_score": 37.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2201.86, "stop": 2126.17, "t1": 2315.4, "t2": 2391.09, "t3": 2504.63, "risk_pct": 3.44, "qty": 66.0, "capital_used": 145323.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "FIN07", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2923.16, "ret1": 0.051, "ret5": 0.06, "ret21": 0.2756, "rsi": 81.3246, "atr_pct": 0.0236, "vol_ratio": 1.0939, "deliv_per": 45.3, "deliv_ratio": 1.0964, "ats_ratio": 0.9688, "acc_days10": 1, "turnover_cr": 623.4009, "deal_net_cr": 0.0, "whale_score": 19.3, "hype_score": 27.6, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["not_extended"], "composite": 59.6, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2923.16, "stop": 2819.66, "t1": 3078.41, "t2": 3181.92, "t3": 3337.17, "risk_pct": 3.54, "qty": 48.0, "capital_used": 140312.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "IT07", "sector": "IT", "sector_status": "LAGGING", "close": 131.58, "ret1": 0.0098, "ret5": 0.022, "ret21": 0.1156, "rsi": 66.5962, "atr_pct": 0.0181, "vol_ratio": 1.9629, "deliv_per": 64.95, "deliv_ratio": 1.3647, "ats_ratio": 1.4607, "acc_days10": 3, "turnover_cr": 63.1151, "deal_net_cr": 5.2632, "whale_score": 67.8, "hype_score": 24.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 81.8, "whale": true, "hype": false, "is_safe": false, "is_swing": true, "entry": 131.58, "stop": 128.0, "t1": 136.95, "t2": 140.52, "t3": 145.89, "risk_pct": 2.72, "qty": 1397.0, "capital_used": 183817.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "IT05", "sector": "IT", "sector_status": "LAGGING", "close": 2229.12, "ret1": 0.0076, "ret5": 0.0152, "ret21": 0.0857, "rsi": 66.2017, "atr_pct": 0.0215, "vol_ratio": 0.729, "deliv_per": 44.39, "deliv_ratio": 0.9747, "ats_ratio": 0.9986, "acc_days10": 1, "turnover_cr": 503.89, "deal_net_cr": 0.0, "whale_score": 11.1, "hype_score": 15.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 67.6, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2229.12, "stop": 2157.21, "t1": 2336.98, "t2": 2408.89, "t3": 2516.74, "risk_pct": 3.23, "qty": 69.0, "capital_used": 153809.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "IT03", "sector": "IT", "sector_status": "LAGGING", "close": 464.23, "ret1": -0.0034, "ret5": 0.0174, "ret21": 0.0491, "rsi": 55.0214, "atr_pct": 0.0218, "vol_ratio": 1.0842, "deliv_per": 45.22, "deliv_ratio": 1.1139, "ats_ratio": 1.1011, "acc_days10": 1, "turnover_cr": 119.3535, "deal_net_cr": 0.0, "whale_score": 6.7, "hype_score": 19.1, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.5, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 464.23, "stop": 449.03, "t1": 487.03, "t2": 502.23, "t3": 525.04, "risk_pct": 3.27, "qty": 328.0, "capital_used": 152267.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "IT10", "sector": "IT", "sector_status": "LAGGING", "close": 2427.17, "ret1": -0.0087, "ret5": 0.0161, "ret21": 0.0816, "rsi": 66.4043, "atr_pct": 0.019, "vol_ratio": 1.0343, "deliv_per": 53.02, "deliv_ratio": 1.0095, "ats_ratio": 1.02, "acc_days10": 1, "turnover_cr": 354.3351, "deal_net_cr": 0.0, "whale_score": 2.9, "hype_score": 13.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 65.5, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2427.17, "stop": 2357.92, "t1": 2531.04, "t2": 2600.29, "t3": 2704.17, "risk_pct": 2.85, "qty": 72.0, "capital_used": 174756.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "IT09", "sector": "IT", "sector_status": "LAGGING", "close": 1448.92, "ret1": 0.0055, "ret5": 0.0334, "ret21": 0.0363, "rsi": 51.1621, "atr_pct": 0.027, "vol_ratio": 1.0474, "deliv_per": 51.72, "deliv_ratio": 1.038, "ats_ratio": 1.0477, "acc_days10": 0, "turnover_cr": 76.9391, "deal_net_cr": 0.0, "whale_score": 11.0, "hype_score": 17.2, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 60.6, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1448.92, "stop": 1390.3, "t1": 1536.84, "t2": 1595.46, "t3": 1683.38, "risk_pct": 4.05, "qty": 85.0, "capital_used": 123158.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "PHA07", "sector": "Pharma", "sector_status": "IMPROVING", "close": 943.97, "ret1": 0.0194, "ret5": 0.0135, "ret21": 0.0061, "rsi": 54.9808, "atr_pct": 0.0204, "vol_ratio": 0.6874, "deliv_per": 52.48, "deliv_ratio": 1.041, "ats_ratio": 0.9676, "acc_days10": 0, "turnover_cr": 90.4857, "deal_net_cr": 0.0, "whale_score": 9.2, "hype_score": 9.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.9, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 943.97, "stop": 915.11, "t1": 987.26, "t2": 1016.11, "t3": 1059.4, "risk_pct": 3.06, "qty": 173.0, "capital_used": 163307.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "PHA02", "sector": "Pharma", "sector_status": "IMPROVING", "close": 3372.2, "ret1": 0.0129, "ret5": 0.0194, "ret21": 0.0194, "rsi": 58.0174, "atr_pct": 0.0226, "vol_ratio": 1.4031, "deliv_per": 56.12, "deliv_ratio": 1.0919, "ats_ratio": 0.9637, "acc_days10": 1, "turnover_cr": 685.6501, "deal_net_cr": 0.0, "whale_score": 23.0, "hype_score": 17.9, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 63.4, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 3372.2, "stop": 3258.06, "t1": 3543.42, "t2": 3657.56, "t3": 3828.78, "risk_pct": 3.38, "qty": 43.0, "capital_used": 145005.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "PHA03", "sector": "Pharma", "sector_status": "IMPROVING", "close": 738.8, "ret1": 0.0205, "ret5": 0.0511, "ret21": 0.0318, "rsi": 57.2617, "atr_pct": 0.0263, "vol_ratio": 0.6252, "deliv_per": 43.65, "deliv_ratio": 0.9041, "ats_ratio": 1.0499, "acc_days10": 0, "turnover_cr": 32.4396, "deal_net_cr": 0.0, "whale_score": 9.9, "hype_score": 22.8, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 60.1, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 738.8, "stop": 709.67, "t1": 782.5, "t2": 811.63, "t3": 855.33, "risk_pct": 3.94, "qty": 171.0, "capital_used": 126335.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "PHA01", "sector": "Pharma", "sector_status": "IMPROVING", "close": 1279.29, "ret1": -0.0031, "ret5": 0.0222, "ret21": 0.0035, "rsi": 58.0028, "atr_pct": 0.0191, "vol_ratio": 0.7533, "deliv_per": 57.58, "deliv_ratio": 1.0373, "ats_ratio": 0.9762, "acc_days10": 0, "turnover_cr": 307.1714, "deal_net_cr": 0.0, "whale_score": 5.9, "hype_score": 12.0, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 59.1, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1279.29, "stop": 1242.54, "t1": 1334.41, "t2": 1371.16, "t3": 1426.27, "risk_pct": 2.87, "qty": 136.0, "capital_used": 173983.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "PHA05", "sector": "Pharma", "sector_status": "IMPROVING", "close": 1877.68, "ret1": -0.0382, "ret5": 0.0307, "ret21": 0.0406, "rsi": 51.8158, "atr_pct": 0.0285, "vol_ratio": 0.9077, "deliv_per": 51.21, "deliv_ratio": 1.0217, "ats_ratio": 0.9952, "acc_days10": 0, "turnover_cr": 689.8865, "deal_net_cr": 0.0, "whale_score": 0.6, "hype_score": 15.2, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 57.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1877.68, "stop": 1801.49, "t1": 1991.97, "t2": 2068.16, "t3": 2182.45, "risk_pct": 4.06, "qty": 65.0, "capital_used": 122049.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "BAN11", "sector": "Bank", "sector_status": "IMPROVING", "close": 2388.56, "ret1": 0.04, "ret5": 0.0412, "ret21": 0.1494, "rsi": 73.1227, "atr_pct": 0.0193, "vol_ratio": 1.1693, "deliv_per": 80.3, "deliv_ratio": 1.2535, "ats_ratio": 1.3717, "acc_days10": 2, "turnover_cr": 1090.66, "deal_net_cr": 95.5424, "whale_score": 44.5, "hype_score": 19.9, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2388.56, "stop": 2319.29, "t1": 2492.47, "t2": 2561.74, "t3": 2665.64, "risk_pct": 2.9, "qty": 72.0, "capital_used": 171976.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "BAN08", "sector": "Bank", "sector_status": "IMPROVING", "close": 1684.95, "ret1": 0.0304, "ret5": 0.0761, "ret21": 0.063, "rsi": 65.4528, "atr_pct": 0.0284, "vol_ratio": 1.2441, "deliv_per": 42.05, "deliv_ratio": 0.9822, "ats_ratio": 1.0109, "acc_days10": 1, "turnover_cr": 49.3014, "deal_net_cr": 0.0, "whale_score": 15.5, "hype_score": 35.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.3, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1684.95, "stop": 1613.07, "t1": 1792.77, "t2": 1864.65, "t3": 1972.48, "risk_pct": 4.27, "qty": 69.0, "capital_used": 116262.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "BAN12", "sector": "Bank", "sector_status": "IMPROVING", "close": 2647.49, "ret1": 0.0344, "ret5": 0.0794, "ret21": 0.0778, "rsi": 69.5858, "atr_pct": 0.0253, "vol_ratio": 0.9814, "deliv_per": 57.67, "deliv_ratio": 1.047, "ats_ratio": 0.9713, "acc_days10": 0, "turnover_cr": 62.0361, "deal_net_cr": 0.0, "whale_score": 12.1, "hype_score": 25.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 67.4, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2647.49, "stop": 2547.01, "t1": 2798.22, "t2": 2898.7, "t3": 3049.42, "risk_pct": 3.8, "qty": 49.0, "capital_used": 129727.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "BAN07", "sector": "Bank", "sector_status": "IMPROVING", "close": 1730.94, "ret1": 0.0284, "ret5": 0.0613, "ret21": 0.0349, "rsi": 70.7403, "atr_pct": 0.0199, "vol_ratio": 0.7345, "deliv_per": 50.55, "deliv_ratio": 0.9077, "ats_ratio": 1.0838, "acc_days10": 0, "turnover_cr": 246.542, "deal_net_cr": 0.0, "whale_score": 9.2, "hype_score": 19.6, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 63.2, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1730.94, "stop": 1679.35, "t1": 1808.33, "t2": 1859.93, "t3": 1937.32, "risk_pct": 2.98, "qty": 96.0, "capital_used": 166170.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "BAN10", "sector": "Bank", "sector_status": "IMPROVING", "close": 1057.33, "ret1": 0.0079, "ret5": 0.013, "ret21": 0.0659, "rsi": 54.6834, "atr_pct": 0.0204, "vol_ratio": 1.3201, "deliv_per": 51.54, "deliv_ratio": 0.9737, "ats_ratio": 0.944, "acc_days10": 0, "turnover_cr": 258.4734, "deal_net_cr": 0.0, "whale_score": 13.1, "hype_score": 15.8, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 60.7, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1057.33, "stop": 1024.97, "t1": 1105.87, "t2": 1138.22, "t3": 1186.76, "risk_pct": 3.06, "qty": 154.0, "capital_used": 162829.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "FMC10", "sector": "FMCG", "sector_status": "LAGGING", "close": 1284.69, "ret1": 0.0047, "ret5": 0.027, "ret21": 0.1018, "rsi": 67.9635, "atr_pct": 0.0201, "vol_ratio": 1.3303, "deliv_per": 53.66, "deliv_ratio": 1.0592, "ats_ratio": 1.0809, "acc_days10": 3, "turnover_cr": 210.5597, "deal_net_cr": 0.0, "whale_score": 29.7, "hype_score": 18.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1284.69, "stop": 1246.01, "t1": 1342.71, "t2": 1381.39, "t3": 1439.41, "risk_pct": 3.01, "qty": 129.0, "capital_used": 165725.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "FMC02", "sector": "FMCG", "sector_status": "LAGGING", "close": 2540.81, "ret1": -0.0002, "ret5": 0.056, "ret21": 0.0935, "rsi": 64.4259, "atr_pct": 0.0234, "vol_ratio": 1.1235, "deliv_per": 50.09, "deliv_ratio": 0.8997, "ats_ratio": 1.0939, "acc_days10": 3, "turnover_cr": 176.353, "deal_net_cr": 0.0, "whale_score": 10.7, "hype_score": 22.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 64.1, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2540.81, "stop": 2451.63, "t1": 2674.59, "t2": 2763.77, "t3": 2897.55, "risk_pct": 3.51, "qty": 56.0, "capital_used": 142285.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "FMC03", "sector": "FMCG", "sector_status": "LAGGING", "close": 368.02, "ret1": 0.0091, "ret5": 0.0152, "ret21": 0.016, "rsi": 53.6086, "atr_pct": 0.0269, "vol_ratio": 0.7583, "deliv_per": 51.2, "deliv_ratio": 0.9695, "ats_ratio": 0.9417, "acc_days10": 0, "turnover_cr": 88.2048, "deal_net_cr": 0.0, "whale_score": 5.2, "hype_score": 10.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.7, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 368.02, "stop": 353.16, "t1": 390.31, "t2": 405.18, "t3": 427.47, "risk_pct": 4.04, "qty": 336.0, "capital_used": 123655.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "FMC08", "sector": "FMCG", "sector_status": "LAGGING", "close": 713.33, "ret1": 0.0081, "ret5": 0.0043, "ret21": -0.0098, "rsi": 53.1619, "atr_pct": 0.0177, "vol_ratio": 1.1753, "deliv_per": 53.21, "deliv_ratio": 1.0165, "ats_ratio": 1.0945, "acc_days10": 1, "turnover_cr": 146.7245, "deal_net_cr": 0.0, "whale_score": 16.5, "hype_score": 12.6, "trend_score": 60.0, "safety_score": 100.0, "safety_flags": [], "composite": 51.5, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 713.33, "stop": 694.38, "t1": 741.76, "t2": 760.72, "t3": 789.15, "risk_pct": 2.66, "qty": 263.0, "capital_used": 187606.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "MED05", "sector": "Media", "sector_status": "LAGGING", "close": 293.26, "ret1": 0.0341, "ret5": 0.034, "ret21": 0.0572, "rsi": 53.4395, "atr_pct": 0.023, "vol_ratio": 1.8667, "deliv_per": 67.11, "deliv_ratio": 1.1989, "ats_ratio": 1.5419, "acc_days10": 2, "turnover_cr": 188.7254, "deal_net_cr": 0.0, "whale_score": 52.1, "hype_score": 25.5, "trend_score": 65.0, "safety_score": 100.0, "safety_flags": [], "composite": 58.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 293.26, "stop": 283.14, "t1": 308.43, "t2": 318.55, "t3": 333.72, "risk_pct": 3.45, "qty": 494.0, "capital_used": 144870.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "MED08", "sector": "Media", "sector_status": "LAGGING", "close": 2387.81, "ret1": -0.0131, "ret5": -0.0172, "ret21": 0.0815, "rsi": 49.3839, "atr_pct": 0.0282, "vol_ratio": 0.7671, "deliv_per": 57.17, "deliv_ratio": 1.1051, "ats_ratio": 1.053, "acc_days10": 0, "turnover_cr": 673.0235, "deal_net_cr": 0.0, "whale_score": 4.2, "hype_score": 7.7, "trend_score": 65.0, "safety_score": 100.0, "safety_flags": [], "composite": 46.2, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2387.81, "stop": 2345.1, "t1": 2451.88, "t2": 2494.6, "t3": 2558.67, "risk_pct": 1.79, "qty": 117.0, "capital_used": 279374.0, "pick_type": "TREND", "rank_in_sector": 2 }], "whales": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "IT07", "sector": "IT", "sector_status": "LAGGING", "close": 131.58, "ret1": 0.0098, "ret5": 0.022, "ret21": 0.1156, "rsi": 66.5962, "atr_pct": 0.0181, "vol_ratio": 1.9629, "deliv_per": 64.95, "deliv_ratio": 1.3647, "ats_ratio": 1.4607, "acc_days10": 3, "turnover_cr": 63.1151, "deal_net_cr": 5.2632, "whale_score": 67.8, "hype_score": 24.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 81.8, "whale": true, "hype": false, "is_safe": false, "is_swing": true, "entry": 131.58, "stop": 128.0, "t1": 136.95, "t2": 140.52, "t3": 145.89, "risk_pct": 2.72, "qty": 1397.0, "capital_used": 183817.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "MET03", "sector": "Metal", "sector_status": "LEADING", "close": 4113.3, "ret1": 0.0048, "ret5": -0.0121, "ret21": -0.0233, "rsi": 51.8711, "atr_pct": 0.0202, "vol_ratio": 2.5682, "deliv_per": 56.83, "deliv_ratio": 1.2146, "ats_ratio": 1.3703, "acc_days10": 3, "turnover_cr": 472.5064, "deal_net_cr": 0.0, "whale_score": 63.9, "hype_score": 25.7, "trend_score": 55.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": true, "hype": false, "is_safe": false, "is_swing": false, "entry": 4113.3, "stop": 4030.45, "t1": 4237.58, "t2": 4320.43, "t3": 4444.71, "risk_pct": 2.01, "qty": 60.0, "capital_used": 246798.0, "pick_type": "", "rank_in_sector": 0 }], "hype": [{ "symbol": "ENE08", "sector": "Energy", "sector_status": "LEADING", "close": 795.2, "ret1": 0.0267, "ret5": 0.0983, "ret21": 0.187, "rsi": 65.3257, "atr_pct": 0.028, "vol_ratio": 2.1816, "deliv_per": 15.36, "deliv_ratio": 0.405, "ats_ratio": 0.9728, "acc_days10": 0, "turnover_cr": 105.9688, "deal_net_cr": 0.0, "whale_score": 28.1, "hype_score": 71.5, "trend_score": 100.0, "safety_score": 67.0, "safety_flags": ["delivery_ok", "not_hype"], "composite": 73.0, "whale": false, "hype": true, "is_safe": false, "is_swing": false, "entry": 795.2, "stop": 761.79, "t1": 845.31, "t2": 878.72, "t3": 928.84, "risk_pct": 4.2, "qty": 149.0, "capital_used": 118485.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "ENE02", "sector": "Energy", "sector_status": "LEADING", "close": 3710.63, "ret1": -0.0003, "ret5": 0.0335, "ret21": 0.0562, "rsi": 63.4636, "atr_pct": 0.0245, "vol_ratio": 4.1638, "deliv_per": 33.7, "deliv_ratio": 0.6574, "ats_ratio": 1.0601, "acc_days10": 0, "turnover_cr": 3183.5085, "deal_net_cr": 0.0, "whale_score": 20.6, "hype_score": 63.0, "trend_score": 100.0, "safety_score": 67.0, "safety_flags": ["delivery_ok", "not_hype"], "composite": 71.2, "whale": false, "hype": true, "is_safe": false, "is_swing": false, "entry": 3710.63, "stop": 3574.38, "t1": 3915.0, "t2": 4051.24, "t3": 4255.61, "risk_pct": 3.67, "qty": 36.0, "capital_used": 133583.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "IT13", "sector": "IT", "sector_status": "LAGGING", "close": 1117.1, "ret1": 0.0351, "ret5": 0.0847, "ret21": 0.1081, "rsi": 73.7054, "atr_pct": 0.021, "vol_ratio": 1.2481, "deliv_per": 23.25, "deliv_ratio": 0.6057, "ats_ratio": 1.0678, "acc_days10": 0, "turnover_cr": 596.3505, "deal_net_cr": 0.0, "whale_score": 15.4, "hype_score": 56.2, "trend_score": 70.0, "safety_score": 67.0, "safety_flags": ["delivery_ok", "not_hype"], "composite": 51.6, "whale": false, "hype": true, "is_safe": false, "is_swing": false, "entry": 1117.1, "stop": 1081.83, "t1": 1170.0, "t2": 1205.26, "t3": 1258.16, "risk_pct": 3.16, "qty": 141.0, "capital_used": 157511.0, "pick_type": "", "rank_in_sector": 0 }], "safe": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "ENE10", "sector": "Energy", "sector_status": "LEADING", "close": 2073.63, "ret1": -0.0162, "ret5": 0.032, "ret21": 0.0381, "rsi": 56.4353, "atr_pct": 0.0194, "vol_ratio": 2.6138, "deliv_per": 83.56, "deliv_ratio": 1.3271, "ats_ratio": 1.4011, "acc_days10": 5, "turnover_cr": 776.9058, "deal_net_cr": 82.9452, "whale_score": 38.5, "hype_score": 32.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 82.2, "whale": false, "hype": false, "is_safe": true, "is_swing": true, "entry": 2073.63, "stop": 2013.15, "t1": 2164.35, "t2": 2224.83, "t3": 2315.55, "risk_pct": 2.92, "qty": 82.0, "capital_used": 170038.0, "pick_type": "SWING", "rank_in_sector": 2 }, { "symbol": "AUT11", "sector": "Auto", "sector_status": "LEADING", "close": 1693.93, "ret1": 0.016, "ret5": 0.0566, "ret21": 0.0672, "rsi": 74.2685, "atr_pct": 0.0189, "vol_ratio": 1.3271, "deliv_per": 42.13, "deliv_ratio": 1.0753, "ats_ratio": 1.0658, "acc_days10": 1, "turnover_cr": 153.9988, "deal_net_cr": 0.0, "whale_score": 23.4, "hype_score": 32.5, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 74.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1693.93, "stop": 1645.93, "t1": 1765.93, "t2": 1813.92, "t3": 1885.92, "risk_pct": 2.83, "qty": 104.0, "capital_used": 176169.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "ENE07", "sector": "Energy", "sector_status": "LEADING", "close": 1170.64, "ret1": -0.0059, "ret5": -0.0013, "ret21": 0.0685, "rsi": 61.2646, "atr_pct": 0.0256, "vol_ratio": 0.8773, "deliv_per": 53.66, "deliv_ratio": 0.9543, "ats_ratio": 0.9074, "acc_days10": 1, "turnover_cr": 186.8107, "deal_net_cr": 0.0, "whale_score": 3.8, "hype_score": 8.8, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1170.64, "stop": 1125.69, "t1": 1238.07, "t2": 1283.02, "t3": 1350.44, "risk_pct": 3.84, "qty": 111.0, "capital_used": 129941.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "MET05", "sector": "Metal", "sector_status": "LEADING", "close": 5363.56, "ret1": -0.0283, "ret5": -0.0117, "ret21": 0.1174, "rsi": 58.88, "atr_pct": 0.0248, "vol_ratio": 1.4458, "deliv_per": 40.81, "deliv_ratio": 0.9261, "ats_ratio": 1.0094, "acc_days10": 1, "turnover_cr": 1381.4341, "deal_net_cr": 0.0, "whale_score": 6.7, "hype_score": 23.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5363.56, "stop": 5164.37, "t1": 5662.34, "t2": 5861.53, "t3": 6160.31, "risk_pct": 3.71, "qty": 25.0, "capital_used": 134089.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "AUT02", "sector": "Auto", "sector_status": "LEADING", "close": 3253.28, "ret1": -0.0154, "ret5": 0.0267, "ret21": 0.0741, "rsi": 59.5109, "atr_pct": 0.0238, "vol_ratio": 0.7378, "deliv_per": 52.91, "deliv_ratio": 1.0665, "ats_ratio": 1.0353, "acc_days10": 0, "turnover_cr": 1101.9018, "deal_net_cr": 0.0, "whale_score": 3.3, "hype_score": 12.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3253.28, "stop": 3137.01, "t1": 3427.68, "t2": 3543.95, "t3": 3718.35, "risk_pct": 3.57, "qty": 43.0, "capital_used": 139891.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "MET04", "sector": "Metal", "sector_status": "LEADING", "close": 488.71, "ret1": -0.0036, "ret5": 0.0445, "ret21": 0.0662, "rsi": 59.3419, "atr_pct": 0.0221, "vol_ratio": 0.9625, "deliv_per": 43.99, "deliv_ratio": 0.956, "ats_ratio": 1.0156, "acc_days10": 1, "turnover_cr": 179.2387, "deal_net_cr": 0.0, "whale_score": 4.4, "hype_score": 24.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.9, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 488.71, "stop": 472.51, "t1": 513.01, "t2": 529.2, "t3": 553.5, "risk_pct": 3.31, "qty": 308.0, "capital_used": 150523.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "ENE05", "sector": "Energy", "sector_status": "LEADING", "close": 2216.16, "ret1": -0.022, "ret5": -0.0082, "ret21": 0.0353, "rsi": 59.7013, "atr_pct": 0.0222, "vol_ratio": 0.6688, "deliv_per": 53.32, "deliv_ratio": 1.0004, "ats_ratio": 0.9352, "acc_days10": 0, "turnover_cr": 202.4046, "deal_net_cr": 0.0, "whale_score": 0.7, "hype_score": 6.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2216.16, "stop": 2142.28, "t1": 2326.98, "t2": 2400.86, "t3": 2511.67, "risk_pct": 3.33, "qty": 67.0, "capital_used": 148483.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "MET12", "sector": "Metal", "sector_status": "LEADING", "close": 4028.83, "ret1": -0.0251, "ret5": 0.0302, "ret21": 0.0088, "rsi": 57.5758, "atr_pct": 0.0247, "vol_ratio": 1.1938, "deliv_per": 49.33, "deliv_ratio": 1.0517, "ats_ratio": 0.996, "acc_days10": 0, "turnover_cr": 1240.9325, "deal_net_cr": 0.0, "whale_score": 3.8, "hype_score": 18.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 4028.83, "stop": 3879.53, "t1": 4252.78, "t2": 4402.08, "t3": 4626.03, "risk_pct": 3.71, "qty": 33.0, "capital_used": 132951.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "AUT07", "sector": "Auto", "sector_status": "LEADING", "close": 2884.89, "ret1": 0.0155, "ret5": 0.0828, "ret21": 0.182, "rsi": 73.5192, "atr_pct": 0.0247, "vol_ratio": 1.2859, "deliv_per": 56.86, "deliv_ratio": 0.9864, "ats_ratio": 1.0664, "acc_days10": 0, "turnover_cr": 495.264, "deal_net_cr": 0.0, "whale_score": 14.1, "hype_score": 29.4, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2884.89, "stop": 2778.01, "t1": 3045.21, "t2": 3152.1, "t3": 3312.42, "risk_pct": 3.7, "qty": 46.0, "capital_used": 132705.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "MET10", "sector": "Metal", "sector_status": "LEADING", "close": 5821.52, "ret1": -0.0158, "ret5": 0.0303, "ret21": 0.0281, "rsi": 54.6785, "atr_pct": 0.026, "vol_ratio": 0.9689, "deliv_per": 42.25, "deliv_ratio": 0.9739, "ats_ratio": 1.0411, "acc_days10": 0, "turnover_cr": 407.9619, "deal_net_cr": 0.0, "whale_score": 1.1, "hype_score": 23.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.1, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5821.52, "stop": 5594.88, "t1": 6161.48, "t2": 6388.12, "t3": 6728.08, "risk_pct": 3.89, "qty": 22.0, "capital_used": 128073.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "AUT03", "sector": "Auto", "sector_status": "LEADING", "close": 1016.32, "ret1": 0.01, "ret5": 0.0274, "ret21": 0.074, "rsi": 74.4325, "atr_pct": 0.0185, "vol_ratio": 0.636, "deliv_per": 48.15, "deliv_ratio": 0.9891, "ats_ratio": 0.9734, "acc_days10": 1, "turnover_cr": 95.3766, "deal_net_cr": 0.0, "whale_score": 13.2, "hype_score": 13.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1016.32, "stop": 988.09, "t1": 1058.67, "t2": 1086.9, "t3": 1129.25, "risk_pct": 2.78, "qty": 177.0, "capital_used": 179889.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "MET07", "sector": "Metal", "sector_status": "LEADING", "close": 3263.75, "ret1": -0.0146, "ret5": -0.0099, "ret21": 0.1011, "rsi": 64.6784, "atr_pct": 0.0227, "vol_ratio": 0.6411, "deliv_per": 50.73, "deliv_ratio": 0.8941, "ats_ratio": 1.0845, "acc_days10": 0, "turnover_cr": 999.4664, "deal_net_cr": 0.0, "whale_score": 1.0, "hype_score": 6.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3263.75, "stop": 3152.78, "t1": 3430.2, "t2": 3541.17, "t3": 3707.62, "risk_pct": 3.4, "qty": 45.0, "capital_used": 146869.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "MET01", "sector": "Metal", "sector_status": "LEADING", "close": 1622.46, "ret1": 0.0159, "ret5": 0.0315, "ret21": 0.1249, "rsi": 75.4943, "atr_pct": 0.0192, "vol_ratio": 1.8071, "deliv_per": 45.71, "deliv_ratio": 0.929, "ats_ratio": 0.9451, "acc_days10": 1, "turnover_cr": 228.4796, "deal_net_cr": 0.0, "whale_score": 25.4, "hype_score": 28.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 71.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1622.46, "stop": 1575.7, "t1": 1692.6, "t2": 1739.36, "t3": 1809.5, "risk_pct": 2.88, "qty": 106.0, "capital_used": 171981.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "ENE01", "sector": "Energy", "sector_status": "LEADING", "close": 1085.51, "ret1": 0.0084, "ret5": 0.0435, "ret21": 0.041, "rsi": 65.0783, "atr_pct": 0.0194, "vol_ratio": 1.3967, "deliv_per": 55.12, "deliv_ratio": 1.0988, "ats_ratio": 0.9704, "acc_days10": 1, "turnover_cr": 295.6465, "deal_net_cr": 0.0, "whale_score": 22.5, "hype_score": 22.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 71.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1085.51, "stop": 1053.96, "t1": 1132.83, "t2": 1164.38, "t3": 1211.7, "risk_pct": 2.91, "qty": 158.0, "capital_used": 171511.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "AUT10", "sector": "Auto", "sector_status": "LEADING", "close": 3897.5, "ret1": 0.0177, "ret5": -0.0016, "ret21": 0.0149, "rsi": 52.0572, "atr_pct": 0.0196, "vol_ratio": 0.886, "deliv_per": 61.05, "deliv_ratio": 1.0371, "ats_ratio": 0.9804, "acc_days10": 1, "turnover_cr": 1147.8439, "deal_net_cr": 0.0, "whale_score": 15.1, "hype_score": 8.9, "trend_score": 85.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.7, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3897.5, "stop": 3782.76, "t1": 4069.62, "t2": 4184.36, "t3": 4356.48, "risk_pct": 2.94, "qty": 43.0, "capital_used": 167592.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "FIN12", "sector": "Fin Services", "sector_status": "LAGGING", "close": 1657.31, "ret1": 0.0081, "ret5": 0.0024, "ret21": 0.1003, "rsi": 65.1957, "atr_pct": 0.0188, "vol_ratio": 0.9422, "deliv_per": 55.86, "deliv_ratio": 1.1724, "ats_ratio": 0.8968, "acc_days10": 1, "turnover_cr": 493.893, "deal_net_cr": 0.0, "whale_score": 21.2, "hype_score": 9.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1657.31, "stop": 1610.66, "t1": 1727.29, "t2": 1773.94, "t3": 1843.92, "risk_pct": 2.81, "qty": 107.0, "capital_used": 177332.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "FIN11", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2219.78, "ret1": 0.0159, "ret5": -0.0039, "ret21": 0.0133, "rsi": 54.7048, "atr_pct": 0.024, "vol_ratio": 1.3531, "deliv_per": 44.96, "deliv_ratio": 0.9312, "ats_ratio": 1.0901, "acc_days10": 1, "turnover_cr": 602.0634, "deal_net_cr": 0.0, "whale_score": 21.0, "hype_score": 18.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2219.78, "stop": 2139.7, "t1": 2339.89, "t2": 2419.97, "t3": 2540.08, "risk_pct": 3.61, "qty": 62.0, "capital_used": 137626.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "AUT09", "sector": "Auto", "sector_status": "LEADING", "close": 3252.19, "ret1": 0.0255, "ret5": 0.066, "ret21": 0.1374, "rsi": 75.685, "atr_pct": 0.0239, "vol_ratio": 1.3925, "deliv_per": 52.7, "deliv_ratio": 0.9516, "ats_ratio": 1.0715, "acc_days10": 0, "turnover_cr": 341.7112, "deal_net_cr": 0.0, "whale_score": 18.2, "hype_score": 27.1, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3252.19, "stop": 3135.74, "t1": 3426.87, "t2": 3543.33, "t3": 3718.01, "risk_pct": 3.58, "qty": 42.0, "capital_used": 136592.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "AUT04", "sector": "Auto", "sector_status": "LEADING", "close": 1705.31, "ret1": 0.0122, "ret5": 0.0339, "ret21": -0.0065, "rsi": 60.6363, "atr_pct": 0.0222, "vol_ratio": 0.8728, "deliv_per": 55.19, "deliv_ratio": 1.0875, "ats_ratio": 1.0304, "acc_days10": 1, "turnover_cr": 630.9332, "deal_net_cr": 0.0, "whale_score": 16.3, "hype_score": 15.5, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.3, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1705.31, "stop": 1648.45, "t1": 1790.6, "t2": 1847.46, "t3": 1932.76, "risk_pct": 3.33, "qty": 87.0, "capital_used": 148362.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "REA07", "sector": "Realty", "sector_status": "IMPROVING", "close": 624.35, "ret1": 0.0158, "ret5": 0.054, "ret21": 0.0462, "rsi": 62.025, "atr_pct": 0.0232, "vol_ratio": 1.158, "deliv_per": 54.91, "deliv_ratio": 0.9106, "ats_ratio": 0.9557, "acc_days10": 0, "turnover_cr": 35.7676, "deal_net_cr": 0.0, "whale_score": 12.0, "hype_score": 22.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 624.35, "stop": 602.61, "t1": 656.96, "t2": 678.7, "t3": 711.31, "risk_pct": 3.48, "qty": 229.0, "capital_used": 142976.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "MET08", "sector": "Metal", "sector_status": "LEADING", "close": 2141.95, "ret1": -0.0096, "ret5": 0.072, "ret21": 0.0831, "rsi": 71.5297, "atr_pct": 0.0226, "vol_ratio": 1.0594, "deliv_per": 45.82, "deliv_ratio": 0.9044, "ats_ratio": 0.9809, "acc_days10": 1, "turnover_cr": 99.268, "deal_net_cr": 0.0, "whale_score": 2.3, "hype_score": 29.2, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.9, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2141.95, "stop": 2069.27, "t1": 2250.96, "t2": 2323.64, "t3": 2432.65, "risk_pct": 3.39, "qty": 68.0, "capital_used": 145653.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "REA09", "sector": "Realty", "sector_status": "IMPROVING", "close": 839.44, "ret1": 0.012, "ret5": 0.0319, "ret21": 0.0206, "rsi": 56.0072, "atr_pct": 0.0239, "vol_ratio": 1.2859, "deliv_per": 43.24, "deliv_ratio": 0.997, "ats_ratio": 0.9951, "acc_days10": 0, "turnover_cr": 335.342, "deal_net_cr": 0.0, "whale_score": 10.8, "hype_score": 26.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.7, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 839.44, "stop": 809.35, "t1": 884.58, "t2": 914.68, "t3": 959.82, "risk_pct": 3.59, "qty": 166.0, "capital_used": 139347.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "REA03", "sector": "Realty", "sector_status": "IMPROVING", "close": 3994.38, "ret1": -0.0159, "ret5": -0.0206, "ret21": 0.0735, "rsi": 65.1827, "atr_pct": 0.0206, "vol_ratio": 0.79, "deliv_per": 50.18, "deliv_ratio": 1.0535, "ats_ratio": 1.0054, "acc_days10": 1, "turnover_cr": 882.0248, "deal_net_cr": 0.0, "whale_score": 3.3, "hype_score": 7.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3994.38, "stop": 3882.5, "t1": 4162.2, "t2": 4274.08, "t3": 4441.9, "risk_pct": 2.8, "qty": 44.0, "capital_used": 175753.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "AUT05", "sector": "Auto", "sector_status": "LEADING", "close": 1183.77, "ret1": -0.0019, "ret5": 0.0197, "ret21": -0.039, "rsi": 55.0841, "atr_pct": 0.0259, "vol_ratio": 1.0308, "deliv_per": 50.33, "deliv_ratio": 1.0187, "ats_ratio": 0.8893, "acc_days10": 2, "turnover_cr": 441.5359, "deal_net_cr": 0.0, "whale_score": 4.4, "hype_score": 14.2, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.3, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1183.77, "stop": 1137.71, "t1": 1252.86, "t2": 1298.92, "t3": 1368.01, "risk_pct": 3.89, "qty": 108.0, "capital_used": 127847.0, "pick_type": "", "rank_in_sector": 0 }], "swing": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "ENE10", "sector": "Energy", "sector_status": "LEADING", "close": 2073.63, "ret1": -0.0162, "ret5": 0.032, "ret21": 0.0381, "rsi": 56.4353, "atr_pct": 0.0194, "vol_ratio": 2.6138, "deliv_per": 83.56, "deliv_ratio": 1.3271, "ats_ratio": 1.4011, "acc_days10": 5, "turnover_cr": 776.9058, "deal_net_cr": 82.9452, "whale_score": 38.5, "hype_score": 32.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 82.2, "whale": false, "hype": false, "is_safe": true, "is_swing": true, "entry": 2073.63, "stop": 2013.15, "t1": 2164.35, "t2": 2224.83, "t3": 2315.55, "risk_pct": 2.92, "qty": 82.0, "capital_used": 170038.0, "pick_type": "SWING", "rank_in_sector": 2 }, { "symbol": "IT07", "sector": "IT", "sector_status": "LAGGING", "close": 131.58, "ret1": 0.0098, "ret5": 0.022, "ret21": 0.1156, "rsi": 66.5962, "atr_pct": 0.0181, "vol_ratio": 1.9629, "deliv_per": 64.95, "deliv_ratio": 1.3647, "ats_ratio": 1.4607, "acc_days10": 3, "turnover_cr": 63.1151, "deal_net_cr": 5.2632, "whale_score": 67.8, "hype_score": 24.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 81.8, "whale": true, "hype": false, "is_safe": false, "is_swing": true, "entry": 131.58, "stop": 128.0, "t1": 136.95, "t2": 140.52, "t3": 145.89, "risk_pct": 2.72, "qty": 1397.0, "capital_used": 183817.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "AUT08", "sector": "Auto", "sector_status": "LEADING", "close": 4486.89, "ret1": -0.0134, "ret5": 0.0413, "ret21": 0.0831, "rsi": 62.3603, "atr_pct": 0.0214, "vol_ratio": 1.9181, "deliv_per": 27.6, "deliv_ratio": 0.642, "ats_ratio": 1.0042, "acc_days10": 0, "turnover_cr": 426.3494, "deal_net_cr": 0.0, "whale_score": 9.7, "hype_score": 49.8, "trend_score": 100.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 71.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 4486.89, "stop": 4343.05, "t1": 4702.64, "t2": 4846.48, "t3": 5062.23, "risk_pct": 3.21, "qty": 34.0, "capital_used": 152554.0, "pick_type": "SWING", "rank_in_sector": 5 }, { "symbol": "MED05", "sector": "Media", "sector_status": "LAGGING", "close": 293.26, "ret1": 0.0341, "ret5": 0.034, "ret21": 0.0572, "rsi": 53.4395, "atr_pct": 0.023, "vol_ratio": 1.8667, "deliv_per": 67.11, "deliv_ratio": 1.1989, "ats_ratio": 1.5419, "acc_days10": 2, "turnover_cr": 188.7254, "deal_net_cr": 0.0, "whale_score": 52.1, "hype_score": 25.5, "trend_score": 65.0, "safety_score": 100.0, "safety_flags": [], "composite": 58.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 293.26, "stop": 283.14, "t1": 308.43, "t2": 318.55, "t3": 333.72, "risk_pct": 3.45, "qty": 494.0, "capital_used": 144870.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "PHA12", "sector": "Pharma", "sector_status": "IMPROVING", "close": 210.81, "ret1": 0.0003, "ret5": 0.0343, "ret21": 0.0095, "rsi": 56.4383, "atr_pct": 0.0236, "vol_ratio": 1.5641, "deliv_per": 21.67, "deliv_ratio": 0.5216, "ats_ratio": 0.9453, "acc_days10": 0, "turnover_cr": 59.7524, "deal_net_cr": 0.0, "whale_score": 13.4, "hype_score": 50.8, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 57.6, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 210.81, "stop": 203.35, "t1": 222.0, "t2": 229.46, "t3": 240.65, "risk_pct": 3.54, "qty": 670.0, "capital_used": 141243.0, "pick_type": "", "rank_in_sector": 0 }], "leaders": [{ "symbol": "ENE03", "sector": "Energy", "sector_status": "LEADING", "close": 1545.44, "ret1": 0.0167, "ret5": 0.049, "ret21": 0.0868, "rsi": 71.397, "atr_pct": 0.0173, "vol_ratio": 2.0922, "deliv_per": 58.66, "deliv_ratio": 1.2905, "ats_ratio": 1.617, "acc_days10": 3, "turnover_cr": 234.5286, "deal_net_cr": 61.8176, "whale_score": 80.1, "hype_score": 30.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 89.1, "whale": true, "hype": false, "is_safe": true, "is_swing": true, "entry": 1545.44, "stop": 1505.23, "t1": 1605.75, "t2": 1645.96, "t3": 1706.27, "risk_pct": 2.6, "qty": 124.0, "capital_used": 191635.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "ENE10", "sector": "Energy", "sector_status": "LEADING", "close": 2073.63, "ret1": -0.0162, "ret5": 0.032, "ret21": 0.0381, "rsi": 56.4353, "atr_pct": 0.0194, "vol_ratio": 2.6138, "deliv_per": 83.56, "deliv_ratio": 1.3271, "ats_ratio": 1.4011, "acc_days10": 5, "turnover_cr": 776.9058, "deal_net_cr": 82.9452, "whale_score": 38.5, "hype_score": 32.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 82.2, "whale": false, "hype": false, "is_safe": true, "is_swing": true, "entry": 2073.63, "stop": 2013.15, "t1": 2164.35, "t2": 2224.83, "t3": 2315.55, "risk_pct": 2.92, "qty": 82.0, "capital_used": 170038.0, "pick_type": "SWING", "rank_in_sector": 2 }, { "symbol": "IT07", "sector": "IT", "sector_status": "LAGGING", "close": 131.58, "ret1": 0.0098, "ret5": 0.022, "ret21": 0.1156, "rsi": 66.5962, "atr_pct": 0.0181, "vol_ratio": 1.9629, "deliv_per": 64.95, "deliv_ratio": 1.3647, "ats_ratio": 1.4607, "acc_days10": 3, "turnover_cr": 63.1151, "deal_net_cr": 5.2632, "whale_score": 67.8, "hype_score": 24.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 81.8, "whale": true, "hype": false, "is_safe": false, "is_swing": true, "entry": 131.58, "stop": 128.0, "t1": 136.95, "t2": 140.52, "t3": 145.89, "risk_pct": 2.72, "qty": 1397.0, "capital_used": 183817.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "MET06", "sector": "Metal", "sector_status": "LEADING", "close": 6846.31, "ret1": 0.0363, "ret5": 0.0945, "ret21": 0.1809, "rsi": 85.0071, "atr_pct": 0.0215, "vol_ratio": 1.7676, "deliv_per": 69.6, "deliv_ratio": 1.1819, "ats_ratio": 1.5932, "acc_days10": 5, "turnover_cr": 1486.9735, "deal_net_cr": 0.0, "whale_score": 53.8, "hype_score": 36.6, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["not_extended"], "composite": 74.9, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 6846.31, "stop": 6625.52, "t1": 7177.49, "t2": 7398.28, "t3": 7729.46, "risk_pct": 3.22, "qty": 22.0, "capital_used": 150619.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "AUT11", "sector": "Auto", "sector_status": "LEADING", "close": 1693.93, "ret1": 0.016, "ret5": 0.0566, "ret21": 0.0672, "rsi": 74.2685, "atr_pct": 0.0189, "vol_ratio": 1.3271, "deliv_per": 42.13, "deliv_ratio": 1.0753, "ats_ratio": 1.0658, "acc_days10": 1, "turnover_cr": 153.9988, "deal_net_cr": 0.0, "whale_score": 23.4, "hype_score": 32.5, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 74.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1693.93, "stop": 1645.93, "t1": 1765.93, "t2": 1813.92, "t3": 1885.92, "risk_pct": 2.83, "qty": 104.0, "capital_used": 176169.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "ENE07", "sector": "Energy", "sector_status": "LEADING", "close": 1170.64, "ret1": -0.0059, "ret5": -0.0013, "ret21": 0.0685, "rsi": 61.2646, "atr_pct": 0.0256, "vol_ratio": 0.8773, "deliv_per": 53.66, "deliv_ratio": 0.9543, "ats_ratio": 0.9074, "acc_days10": 1, "turnover_cr": 186.8107, "deal_net_cr": 0.0, "whale_score": 3.8, "hype_score": 8.8, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1170.64, "stop": 1125.69, "t1": 1238.07, "t2": 1283.02, "t3": 1350.44, "risk_pct": 3.84, "qty": 111.0, "capital_used": 129941.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "MET05", "sector": "Metal", "sector_status": "LEADING", "close": 5363.56, "ret1": -0.0283, "ret5": -0.0117, "ret21": 0.1174, "rsi": 58.88, "atr_pct": 0.0248, "vol_ratio": 1.4458, "deliv_per": 40.81, "deliv_ratio": 0.9261, "ats_ratio": 1.0094, "acc_days10": 1, "turnover_cr": 1381.4341, "deal_net_cr": 0.0, "whale_score": 6.7, "hype_score": 23.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5363.56, "stop": 5164.37, "t1": 5662.34, "t2": 5861.53, "t3": 6160.31, "risk_pct": 3.71, "qty": 25.0, "capital_used": 134089.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "ENE08", "sector": "Energy", "sector_status": "LEADING", "close": 795.2, "ret1": 0.0267, "ret5": 0.0983, "ret21": 0.187, "rsi": 65.3257, "atr_pct": 0.028, "vol_ratio": 2.1816, "deliv_per": 15.36, "deliv_ratio": 0.405, "ats_ratio": 0.9728, "acc_days10": 0, "turnover_cr": 105.9688, "deal_net_cr": 0.0, "whale_score": 28.1, "hype_score": 71.5, "trend_score": 100.0, "safety_score": 67.0, "safety_flags": ["delivery_ok", "not_hype"], "composite": 73.0, "whale": false, "hype": true, "is_safe": false, "is_swing": false, "entry": 795.2, "stop": 761.79, "t1": 845.31, "t2": 878.72, "t3": 928.84, "risk_pct": 4.2, "qty": 149.0, "capital_used": 118485.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "AUT02", "sector": "Auto", "sector_status": "LEADING", "close": 3253.28, "ret1": -0.0154, "ret5": 0.0267, "ret21": 0.0741, "rsi": 59.5109, "atr_pct": 0.0238, "vol_ratio": 0.7378, "deliv_per": 52.91, "deliv_ratio": 1.0665, "ats_ratio": 1.0353, "acc_days10": 0, "turnover_cr": 1101.9018, "deal_net_cr": 0.0, "whale_score": 3.3, "hype_score": 12.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 73.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3253.28, "stop": 3137.01, "t1": 3427.68, "t2": 3543.95, "t3": 3718.35, "risk_pct": 3.57, "qty": 43.0, "capital_used": 139891.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "MET04", "sector": "Metal", "sector_status": "LEADING", "close": 488.71, "ret1": -0.0036, "ret5": 0.0445, "ret21": 0.0662, "rsi": 59.3419, "atr_pct": 0.0221, "vol_ratio": 0.9625, "deliv_per": 43.99, "deliv_ratio": 0.956, "ats_ratio": 1.0156, "acc_days10": 1, "turnover_cr": 179.2387, "deal_net_cr": 0.0, "whale_score": 4.4, "hype_score": 24.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.9, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 488.71, "stop": 472.51, "t1": 513.01, "t2": 529.2, "t3": 553.5, "risk_pct": 3.31, "qty": 308.0, "capital_used": 150523.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "ENE05", "sector": "Energy", "sector_status": "LEADING", "close": 2216.16, "ret1": -0.022, "ret5": -0.0082, "ret21": 0.0353, "rsi": 59.7013, "atr_pct": 0.0222, "vol_ratio": 0.6688, "deliv_per": 53.32, "deliv_ratio": 1.0004, "ats_ratio": 0.9352, "acc_days10": 0, "turnover_cr": 202.4046, "deal_net_cr": 0.0, "whale_score": 0.7, "hype_score": 6.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2216.16, "stop": 2142.28, "t1": 2326.98, "t2": 2400.86, "t3": 2511.67, "risk_pct": 3.33, "qty": 67.0, "capital_used": 148483.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "MET12", "sector": "Metal", "sector_status": "LEADING", "close": 4028.83, "ret1": -0.0251, "ret5": 0.0302, "ret21": 0.0088, "rsi": 57.5758, "atr_pct": 0.0247, "vol_ratio": 1.1938, "deliv_per": 49.33, "deliv_ratio": 1.0517, "ats_ratio": 0.996, "acc_days10": 0, "turnover_cr": 1240.9325, "deal_net_cr": 0.0, "whale_score": 3.8, "hype_score": 18.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 4028.83, "stop": 3879.53, "t1": 4252.78, "t2": 4402.08, "t3": 4626.03, "risk_pct": 3.71, "qty": 33.0, "capital_used": 132951.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "AUT07", "sector": "Auto", "sector_status": "LEADING", "close": 2884.89, "ret1": 0.0155, "ret5": 0.0828, "ret21": 0.182, "rsi": 73.5192, "atr_pct": 0.0247, "vol_ratio": 1.2859, "deliv_per": 56.86, "deliv_ratio": 0.9864, "ats_ratio": 1.0664, "acc_days10": 0, "turnover_cr": 495.264, "deal_net_cr": 0.0, "whale_score": 14.1, "hype_score": 29.4, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2884.89, "stop": 2778.01, "t1": 3045.21, "t2": 3152.1, "t3": 3312.42, "risk_pct": 3.7, "qty": 46.0, "capital_used": 132705.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "MET10", "sector": "Metal", "sector_status": "LEADING", "close": 5821.52, "ret1": -0.0158, "ret5": 0.0303, "ret21": 0.0281, "rsi": 54.6785, "atr_pct": 0.026, "vol_ratio": 0.9689, "deliv_per": 42.25, "deliv_ratio": 0.9739, "ats_ratio": 1.0411, "acc_days10": 0, "turnover_cr": 407.9619, "deal_net_cr": 0.0, "whale_score": 1.1, "hype_score": 23.5, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.1, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 5821.52, "stop": 5594.88, "t1": 6161.48, "t2": 6388.12, "t3": 6728.08, "risk_pct": 3.89, "qty": 22.0, "capital_used": 128073.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "BAN11", "sector": "Bank", "sector_status": "IMPROVING", "close": 2388.56, "ret1": 0.04, "ret5": 0.0412, "ret21": 0.1494, "rsi": 73.1227, "atr_pct": 0.0193, "vol_ratio": 1.1693, "deliv_per": 80.3, "deliv_ratio": 1.2535, "ats_ratio": 1.3717, "acc_days10": 2, "turnover_cr": 1090.66, "deal_net_cr": 95.5424, "whale_score": 44.5, "hype_score": 19.9, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2388.56, "stop": 2319.29, "t1": 2492.47, "t2": 2561.74, "t3": 2665.64, "risk_pct": 2.9, "qty": 72.0, "capital_used": 171976.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "AUT03", "sector": "Auto", "sector_status": "LEADING", "close": 1016.32, "ret1": 0.01, "ret5": 0.0274, "ret21": 0.074, "rsi": 74.4325, "atr_pct": 0.0185, "vol_ratio": 0.636, "deliv_per": 48.15, "deliv_ratio": 0.9891, "ats_ratio": 0.9734, "acc_days10": 1, "turnover_cr": 95.3766, "deal_net_cr": 0.0, "whale_score": 13.2, "hype_score": 13.7, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1016.32, "stop": 988.09, "t1": 1058.67, "t2": 1086.9, "t3": 1129.25, "risk_pct": 2.78, "qty": 177.0, "capital_used": 179889.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "MET07", "sector": "Metal", "sector_status": "LEADING", "close": 3263.75, "ret1": -0.0146, "ret5": -0.0099, "ret21": 0.1011, "rsi": 64.6784, "atr_pct": 0.0227, "vol_ratio": 0.6411, "deliv_per": 50.73, "deliv_ratio": 0.8941, "ats_ratio": 1.0845, "acc_days10": 0, "turnover_cr": 999.4664, "deal_net_cr": 0.0, "whale_score": 1.0, "hype_score": 6.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3263.75, "stop": 3152.78, "t1": 3430.2, "t2": 3541.17, "t3": 3707.62, "risk_pct": 3.4, "qty": 45.0, "capital_used": 146869.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "MET03", "sector": "Metal", "sector_status": "LEADING", "close": 4113.3, "ret1": 0.0048, "ret5": -0.0121, "ret21": -0.0233, "rsi": 51.8711, "atr_pct": 0.0202, "vol_ratio": 2.5682, "deliv_per": 56.83, "deliv_ratio": 1.2146, "ats_ratio": 1.3703, "acc_days10": 3, "turnover_cr": 472.5064, "deal_net_cr": 0.0, "whale_score": 63.9, "hype_score": 25.7, "trend_score": 55.0, "safety_score": 100.0, "safety_flags": [], "composite": 72.0, "whale": true, "hype": false, "is_safe": false, "is_swing": false, "entry": 4113.3, "stop": 4030.45, "t1": 4237.58, "t2": 4320.43, "t3": 4444.71, "risk_pct": 2.01, "qty": 60.0, "capital_used": 246798.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "ENE01", "sector": "Energy", "sector_status": "LEADING", "close": 1085.51, "ret1": 0.0084, "ret5": 0.0435, "ret21": 0.041, "rsi": 65.0783, "atr_pct": 0.0194, "vol_ratio": 1.3967, "deliv_per": 55.12, "deliv_ratio": 1.0988, "ats_ratio": 0.9704, "acc_days10": 1, "turnover_cr": 295.6465, "deal_net_cr": 0.0, "whale_score": 22.5, "hype_score": 22.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 71.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1085.51, "stop": 1053.96, "t1": 1132.83, "t2": 1164.38, "t3": 1211.7, "risk_pct": 2.91, "qty": 158.0, "capital_used": 171511.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "ENE02", "sector": "Energy", "sector_status": "LEADING", "close": 3710.63, "ret1": -0.0003, "ret5": 0.0335, "ret21": 0.0562, "rsi": 63.4636, "atr_pct": 0.0245, "vol_ratio": 4.1638, "deliv_per": 33.7, "deliv_ratio": 0.6574, "ats_ratio": 1.0601, "acc_days10": 0, "turnover_cr": 3183.5085, "deal_net_cr": 0.0, "whale_score": 20.6, "hype_score": 63.0, "trend_score": 100.0, "safety_score": 67.0, "safety_flags": ["delivery_ok", "not_hype"], "composite": 71.2, "whale": false, "hype": true, "is_safe": false, "is_swing": false, "entry": 3710.63, "stop": 3574.38, "t1": 3915.0, "t2": 4051.24, "t3": 4255.61, "risk_pct": 3.67, "qty": 36.0, "capital_used": 133583.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "AUT08", "sector": "Auto", "sector_status": "LEADING", "close": 4486.89, "ret1": -0.0134, "ret5": 0.0413, "ret21": 0.0831, "rsi": 62.3603, "atr_pct": 0.0214, "vol_ratio": 1.9181, "deliv_per": 27.6, "deliv_ratio": 0.642, "ats_ratio": 1.0042, "acc_days10": 0, "turnover_cr": 426.3494, "deal_net_cr": 0.0, "whale_score": 9.7, "hype_score": 49.8, "trend_score": 100.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 71.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 4486.89, "stop": 4343.05, "t1": 4702.64, "t2": 4846.48, "t3": 5062.23, "risk_pct": 3.21, "qty": 34.0, "capital_used": 152554.0, "pick_type": "SWING", "rank_in_sector": 5 }, { "symbol": "MET01", "sector": "Metal", "sector_status": "LEADING", "close": 1622.46, "ret1": 0.0159, "ret5": 0.0315, "ret21": 0.1249, "rsi": 75.4943, "atr_pct": 0.0192, "vol_ratio": 1.8071, "deliv_per": 45.71, "deliv_ratio": 0.929, "ats_ratio": 0.9451, "acc_days10": 1, "turnover_cr": 228.4796, "deal_net_cr": 0.0, "whale_score": 25.4, "hype_score": 28.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 71.2, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1622.46, "stop": 1575.7, "t1": 1692.6, "t2": 1739.36, "t3": 1809.5, "risk_pct": 2.88, "qty": 106.0, "capital_used": 171981.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "AUT10", "sector": "Auto", "sector_status": "LEADING", "close": 3897.5, "ret1": 0.0177, "ret5": -0.0016, "ret21": 0.0149, "rsi": 52.0572, "atr_pct": 0.0196, "vol_ratio": 0.886, "deliv_per": 61.05, "deliv_ratio": 1.0371, "ats_ratio": 0.9804, "acc_days10": 1, "turnover_cr": 1147.8439, "deal_net_cr": 0.0, "whale_score": 15.1, "hype_score": 8.9, "trend_score": 85.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.7, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3897.5, "stop": 3782.76, "t1": 4069.62, "t2": 4184.36, "t3": 4356.48, "risk_pct": 2.94, "qty": 43.0, "capital_used": 167592.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "FIN12", "sector": "Fin Services", "sector_status": "LAGGING", "close": 1657.31, "ret1": 0.0081, "ret5": 0.0024, "ret21": 0.1003, "rsi": 65.1957, "atr_pct": 0.0188, "vol_ratio": 0.9422, "deliv_per": 55.86, "deliv_ratio": 1.1724, "ats_ratio": 0.8968, "acc_days10": 1, "turnover_cr": 493.893, "deal_net_cr": 0.0, "whale_score": 21.2, "hype_score": 9.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1657.31, "stop": 1610.66, "t1": 1727.29, "t2": 1773.94, "t3": 1843.92, "risk_pct": 2.81, "qty": 107.0, "capital_used": 177332.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "FIN11", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2219.78, "ret1": 0.0159, "ret5": -0.0039, "ret21": 0.0133, "rsi": 54.7048, "atr_pct": 0.024, "vol_ratio": 1.3531, "deliv_per": 44.96, "deliv_ratio": 0.9312, "ats_ratio": 1.0901, "acc_days10": 1, "turnover_cr": 602.0634, "deal_net_cr": 0.0, "whale_score": 21.0, "hype_score": 18.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 70.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2219.78, "stop": 2139.7, "t1": 2339.89, "t2": 2419.97, "t3": 2540.08, "risk_pct": 3.61, "qty": 62.0, "capital_used": 137626.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "AUT09", "sector": "Auto", "sector_status": "LEADING", "close": 3252.19, "ret1": 0.0255, "ret5": 0.066, "ret21": 0.1374, "rsi": 75.685, "atr_pct": 0.0239, "vol_ratio": 1.3925, "deliv_per": 52.7, "deliv_ratio": 0.9516, "ats_ratio": 1.0715, "acc_days10": 0, "turnover_cr": 341.7112, "deal_net_cr": 0.0, "whale_score": 18.2, "hype_score": 27.1, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3252.19, "stop": 3135.74, "t1": 3426.87, "t2": 3543.33, "t3": 3718.01, "risk_pct": 3.58, "qty": 42.0, "capital_used": 136592.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "AUT04", "sector": "Auto", "sector_status": "LEADING", "close": 1705.31, "ret1": 0.0122, "ret5": 0.0339, "ret21": -0.0065, "rsi": 60.6363, "atr_pct": 0.0222, "vol_ratio": 0.8728, "deliv_per": 55.19, "deliv_ratio": 1.0875, "ats_ratio": 1.0304, "acc_days10": 1, "turnover_cr": 630.9332, "deal_net_cr": 0.0, "whale_score": 16.3, "hype_score": 15.5, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.3, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1705.31, "stop": 1648.45, "t1": 1790.6, "t2": 1847.46, "t3": 1932.76, "risk_pct": 3.33, "qty": 87.0, "capital_used": 148362.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "REA07", "sector": "Realty", "sector_status": "IMPROVING", "close": 624.35, "ret1": 0.0158, "ret5": 0.054, "ret21": 0.0462, "rsi": 62.025, "atr_pct": 0.0232, "vol_ratio": 1.158, "deliv_per": 54.91, "deliv_ratio": 0.9106, "ats_ratio": 0.9557, "acc_days10": 0, "turnover_cr": 35.7676, "deal_net_cr": 0.0, "whale_score": 12.0, "hype_score": 22.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 69.0, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 624.35, "stop": 602.61, "t1": 656.96, "t2": 678.7, "t3": 711.31, "risk_pct": 3.48, "qty": 229.0, "capital_used": 142976.0, "pick_type": "SAFE", "rank_in_sector": 1 }, { "symbol": "MET08", "sector": "Metal", "sector_status": "LEADING", "close": 2141.95, "ret1": -0.0096, "ret5": 0.072, "ret21": 0.0831, "rsi": 71.5297, "atr_pct": 0.0226, "vol_ratio": 1.0594, "deliv_per": 45.82, "deliv_ratio": 0.9044, "ats_ratio": 0.9809, "acc_days10": 1, "turnover_cr": 99.268, "deal_net_cr": 0.0, "whale_score": 2.3, "hype_score": 29.2, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.9, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2141.95, "stop": 2069.27, "t1": 2250.96, "t2": 2323.64, "t3": 2432.65, "risk_pct": 3.39, "qty": 68.0, "capital_used": 145653.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "FMC10", "sector": "FMCG", "sector_status": "LAGGING", "close": 1284.69, "ret1": 0.0047, "ret5": 0.027, "ret21": 0.1018, "rsi": 67.9635, "atr_pct": 0.0201, "vol_ratio": 1.3303, "deliv_per": 53.66, "deliv_ratio": 1.0592, "ats_ratio": 1.0809, "acc_days10": 3, "turnover_cr": 210.5597, "deal_net_cr": 0.0, "whale_score": 29.7, "hype_score": 18.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1284.69, "stop": 1246.01, "t1": 1342.71, "t2": 1381.39, "t3": 1439.41, "risk_pct": 3.01, "qty": 129.0, "capital_used": 165725.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "REA09", "sector": "Realty", "sector_status": "IMPROVING", "close": 839.44, "ret1": 0.012, "ret5": 0.0319, "ret21": 0.0206, "rsi": 56.0072, "atr_pct": 0.0239, "vol_ratio": 1.2859, "deliv_per": 43.24, "deliv_ratio": 0.997, "ats_ratio": 0.9951, "acc_days10": 0, "turnover_cr": 335.342, "deal_net_cr": 0.0, "whale_score": 10.8, "hype_score": 26.0, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.7, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 839.44, "stop": 809.35, "t1": 884.58, "t2": 914.68, "t3": 959.82, "risk_pct": 3.59, "qty": 166.0, "capital_used": 139347.0, "pick_type": "SAFE", "rank_in_sector": 2 }, { "symbol": "BAN08", "sector": "Bank", "sector_status": "IMPROVING", "close": 1684.95, "ret1": 0.0304, "ret5": 0.0761, "ret21": 0.063, "rsi": 65.4528, "atr_pct": 0.0284, "vol_ratio": 1.2441, "deliv_per": 42.05, "deliv_ratio": 0.9822, "ats_ratio": 1.0109, "acc_days10": 1, "turnover_cr": 49.3014, "deal_net_cr": 0.0, "whale_score": 15.5, "hype_score": 35.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 68.3, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1684.95, "stop": 1613.07, "t1": 1792.77, "t2": 1864.65, "t3": 1972.48, "risk_pct": 4.27, "qty": 69.0, "capital_used": 116262.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "IT05", "sector": "IT", "sector_status": "LAGGING", "close": 2229.12, "ret1": 0.0076, "ret5": 0.0152, "ret21": 0.0857, "rsi": 66.2017, "atr_pct": 0.0215, "vol_ratio": 0.729, "deliv_per": 44.39, "deliv_ratio": 0.9747, "ats_ratio": 0.9986, "acc_days10": 1, "turnover_cr": 503.89, "deal_net_cr": 0.0, "whale_score": 11.1, "hype_score": 15.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 67.6, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2229.12, "stop": 2157.21, "t1": 2336.98, "t2": 2408.89, "t3": 2516.74, "risk_pct": 3.23, "qty": 69.0, "capital_used": 153809.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "BAN12", "sector": "Bank", "sector_status": "IMPROVING", "close": 2647.49, "ret1": 0.0344, "ret5": 0.0794, "ret21": 0.0778, "rsi": 69.5858, "atr_pct": 0.0253, "vol_ratio": 0.9814, "deliv_per": 57.67, "deliv_ratio": 1.047, "ats_ratio": 0.9713, "acc_days10": 0, "turnover_cr": 62.0361, "deal_net_cr": 0.0, "whale_score": 12.1, "hype_score": 25.7, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 67.4, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2647.49, "stop": 2547.01, "t1": 2798.22, "t2": 2898.7, "t3": 3049.42, "risk_pct": 3.8, "qty": 49.0, "capital_used": 129727.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "PHA07", "sector": "Pharma", "sector_status": "IMPROVING", "close": 943.97, "ret1": 0.0194, "ret5": 0.0135, "ret21": 0.0061, "rsi": 54.9808, "atr_pct": 0.0204, "vol_ratio": 0.6874, "deliv_per": 52.48, "deliv_ratio": 1.041, "ats_ratio": 0.9676, "acc_days10": 0, "turnover_cr": 90.4857, "deal_net_cr": 0.0, "whale_score": 9.2, "hype_score": 9.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.9, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 943.97, "stop": 915.11, "t1": 987.26, "t2": 1016.11, "t3": 1059.4, "risk_pct": 3.06, "qty": 173.0, "capital_used": 163307.0, "pick_type": "TREND", "rank_in_sector": 1 }, { "symbol": "REA03", "sector": "Realty", "sector_status": "IMPROVING", "close": 3994.38, "ret1": -0.0159, "ret5": -0.0206, "ret21": 0.0735, "rsi": 65.1827, "atr_pct": 0.0206, "vol_ratio": 0.79, "deliv_per": 50.18, "deliv_ratio": 1.0535, "ats_ratio": 1.0054, "acc_days10": 1, "turnover_cr": 882.0248, "deal_net_cr": 0.0, "whale_score": 3.3, "hype_score": 7.9, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.8, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 3994.38, "stop": 3882.5, "t1": 4162.2, "t2": 4274.08, "t3": 4441.9, "risk_pct": 2.8, "qty": 44.0, "capital_used": 175753.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "IT03", "sector": "IT", "sector_status": "LAGGING", "close": 464.23, "ret1": -0.0034, "ret5": 0.0174, "ret21": 0.0491, "rsi": 55.0214, "atr_pct": 0.0218, "vol_ratio": 1.0842, "deliv_per": 45.22, "deliv_ratio": 1.1139, "ats_ratio": 1.1011, "acc_days10": 1, "turnover_cr": 119.3535, "deal_net_cr": 0.0, "whale_score": 6.7, "hype_score": 19.1, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.5, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 464.23, "stop": 449.03, "t1": 487.03, "t2": 502.23, "t3": 525.04, "risk_pct": 3.27, "qty": 328.0, "capital_used": 152267.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "AUT05", "sector": "Auto", "sector_status": "LEADING", "close": 1183.77, "ret1": -0.0019, "ret5": 0.0197, "ret21": -0.039, "rsi": 55.0841, "atr_pct": 0.0259, "vol_ratio": 1.0308, "deliv_per": 50.33, "deliv_ratio": 1.0187, "ats_ratio": 0.8893, "acc_days10": 2, "turnover_cr": 441.5359, "deal_net_cr": 0.0, "whale_score": 4.4, "hype_score": 14.2, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 66.3, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1183.77, "stop": 1137.71, "t1": 1252.86, "t2": 1298.92, "t3": 1368.01, "risk_pct": 3.89, "qty": 108.0, "capital_used": 127847.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "IT10", "sector": "IT", "sector_status": "LAGGING", "close": 2427.17, "ret1": -0.0087, "ret5": 0.0161, "ret21": 0.0816, "rsi": 66.4043, "atr_pct": 0.019, "vol_ratio": 1.0343, "deliv_per": 53.02, "deliv_ratio": 1.0095, "ats_ratio": 1.02, "acc_days10": 1, "turnover_cr": 354.3351, "deal_net_cr": 0.0, "whale_score": 2.9, "hype_score": 13.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 65.5, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2427.17, "stop": 2357.92, "t1": 2531.04, "t2": 2600.29, "t3": 2704.17, "risk_pct": 2.85, "qty": 72.0, "capital_used": 174756.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "ENE04", "sector": "Energy", "sector_status": "LEADING", "close": 1752.79, "ret1": 0.0225, "ret5": 0.0074, "ret21": -0.0489, "rsi": 52.0967, "atr_pct": 0.026, "vol_ratio": 1.2742, "deliv_per": 42.84, "deliv_ratio": 1.0015, "ats_ratio": 0.9559, "acc_days10": 2, "turnover_cr": 124.7188, "deal_net_cr": 0.0, "whale_score": 20.3, "hype_score": 21.4, "trend_score": 65.0, "safety_score": 100.0, "safety_flags": [], "composite": 65.4, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1752.79, "stop": 1684.38, "t1": 1855.4, "t2": 1923.8, "t3": 2026.41, "risk_pct": 3.9, "qty": 73.0, "capital_used": 127954.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "REA01", "sector": "Realty", "sector_status": "IMPROVING", "close": 642.18, "ret1": 0.0139, "ret5": 0.0225, "ret21": -0.0158, "rsi": 57.7664, "atr_pct": 0.0258, "vol_ratio": 1.4574, "deliv_per": 73.86, "deliv_ratio": 1.2179, "ats_ratio": 1.646, "acc_days10": 3, "turnover_cr": 328.8968, "deal_net_cr": 0.0, "whale_score": 51.2, "hype_score": 19.1, "trend_score": 60.0, "safety_score": 100.0, "safety_flags": [], "composite": 64.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 642.18, "stop": 617.31, "t1": 679.49, "t2": 704.36, "t3": 741.67, "risk_pct": 3.87, "qty": 201.0, "capital_used": 129078.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "FMC02", "sector": "FMCG", "sector_status": "LAGGING", "close": 2540.81, "ret1": -0.0002, "ret5": 0.056, "ret21": 0.0935, "rsi": 64.4259, "atr_pct": 0.0234, "vol_ratio": 1.1235, "deliv_per": 50.09, "deliv_ratio": 0.8997, "ats_ratio": 1.0939, "acc_days10": 3, "turnover_cr": 176.353, "deal_net_cr": 0.0, "whale_score": 10.7, "hype_score": 22.4, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 64.1, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2540.81, "stop": 2451.63, "t1": 2674.59, "t2": 2763.77, "t3": 2897.55, "risk_pct": 3.51, "qty": 56.0, "capital_used": 142285.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "REA05", "sector": "Realty", "sector_status": "IMPROVING", "close": 2339.43, "ret1": 0.0241, "ret5": 0.0463, "ret21": 0.2938, "rsi": 79.8571, "atr_pct": 0.0225, "vol_ratio": 1.0482, "deliv_per": 58.25, "deliv_ratio": 1.0678, "ats_ratio": 1.0758, "acc_days10": 1, "turnover_cr": 169.171, "deal_net_cr": 0.0, "whale_score": 18.1, "hype_score": 19.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 63.5, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2339.43, "stop": 2260.37, "t1": 2458.02, "t2": 2537.08, "t3": 2655.67, "risk_pct": 3.38, "qty": 63.0, "capital_used": 147384.0, "pick_type": "SAFE", "rank_in_sector": 5 }, { "symbol": "PHA02", "sector": "Pharma", "sector_status": "IMPROVING", "close": 3372.2, "ret1": 0.0129, "ret5": 0.0194, "ret21": 0.0194, "rsi": 58.0174, "atr_pct": 0.0226, "vol_ratio": 1.4031, "deliv_per": 56.12, "deliv_ratio": 1.0919, "ats_ratio": 0.9637, "acc_days10": 1, "turnover_cr": 685.6501, "deal_net_cr": 0.0, "whale_score": 23.0, "hype_score": 17.9, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 63.4, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 3372.2, "stop": 3258.06, "t1": 3543.42, "t2": 3657.56, "t3": 3828.78, "risk_pct": 3.38, "qty": 43.0, "capital_used": 145005.0, "pick_type": "TREND", "rank_in_sector": 2 }, { "symbol": "BAN07", "sector": "Bank", "sector_status": "IMPROVING", "close": 1730.94, "ret1": 0.0284, "ret5": 0.0613, "ret21": 0.0349, "rsi": 70.7403, "atr_pct": 0.0199, "vol_ratio": 0.7345, "deliv_per": 50.55, "deliv_ratio": 0.9077, "ats_ratio": 1.0838, "acc_days10": 0, "turnover_cr": 246.542, "deal_net_cr": 0.0, "whale_score": 9.2, "hype_score": 19.6, "trend_score": 90.0, "safety_score": 100.0, "safety_flags": [], "composite": 63.2, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1730.94, "stop": 1679.35, "t1": 1808.33, "t2": 1859.93, "t3": 1937.32, "risk_pct": 2.98, "qty": 96.0, "capital_used": 166170.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "FMC03", "sector": "FMCG", "sector_status": "LAGGING", "close": 368.02, "ret1": 0.0091, "ret5": 0.0152, "ret21": 0.016, "rsi": 53.6086, "atr_pct": 0.0269, "vol_ratio": 0.7583, "deliv_per": 51.2, "deliv_ratio": 0.9695, "ats_ratio": 0.9417, "acc_days10": 0, "turnover_cr": 88.2048, "deal_net_cr": 0.0, "whale_score": 5.2, "hype_score": 10.6, "trend_score": 100.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.7, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 368.02, "stop": 353.16, "t1": 390.31, "t2": 405.18, "t3": 427.47, "risk_pct": 4.04, "qty": 336.0, "capital_used": 123655.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "FIN02", "sector": "Fin Services", "sector_status": "LAGGING", "close": 1936.27, "ret1": 0.0135, "ret5": 0.0723, "ret21": 0.1376, "rsi": 78.6865, "atr_pct": 0.0206, "vol_ratio": 1.1922, "deliv_per": 41.26, "deliv_ratio": 0.9539, "ats_ratio": 1.0771, "acc_days10": 1, "turnover_cr": 516.1843, "deal_net_cr": 0.0, "whale_score": 16.9, "hype_score": 35.1, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1936.27, "stop": 1876.37, "t1": 2026.12, "t2": 2086.01, "t3": 2175.86, "risk_pct": 3.09, "qty": 83.0, "capital_used": 160710.0, "pick_type": "SAFE", "rank_in_sector": 3 }, { "symbol": "FIN06", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2201.86, "ret1": 0.0247, "ret5": 0.1064, "ret21": 0.0858, "rsi": 67.4852, "atr_pct": 0.0229, "vol_ratio": 0.8587, "deliv_per": 42.2, "deliv_ratio": 1.0505, "ats_ratio": 1.044, "acc_days10": 1, "turnover_cr": 783.6538, "deal_net_cr": 0.0, "whale_score": 16.7, "hype_score": 37.7, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2201.86, "stop": 2126.17, "t1": 2315.4, "t2": 2391.09, "t3": 2504.63, "risk_pct": 3.44, "qty": 66.0, "capital_used": 145323.0, "pick_type": "SAFE", "rank_in_sector": 4 }, { "symbol": "REA04", "sector": "Realty", "sector_status": "IMPROVING", "close": 2679.39, "ret1": 0.0094, "ret5": 0.0163, "ret21": -0.0053, "rsi": 55.7153, "atr_pct": 0.027, "vol_ratio": 1.1044, "deliv_per": 58.39, "deliv_ratio": 1.0492, "ats_ratio": 0.9652, "acc_days10": 0, "turnover_cr": 443.8739, "deal_net_cr": 0.0, "whale_score": 13.5, "hype_score": 14.3, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 62.4, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 2679.39, "stop": 2570.95, "t1": 2842.05, "t2": 2950.49, "t3": 3113.15, "risk_pct": 4.05, "qty": 46.0, "capital_used": 123252.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "REA08", "sector": "Realty", "sector_status": "IMPROVING", "close": 969.36, "ret1": 0.0318, "ret5": 0.052, "ret21": 0.0067, "rsi": 58.1076, "atr_pct": 0.0277, "vol_ratio": 0.7962, "deliv_per": 50.87, "deliv_ratio": 1.0567, "ats_ratio": 1.0459, "acc_days10": 0, "turnover_cr": 233.6062, "deal_net_cr": 0.0, "whale_score": 11.7, "hype_score": 18.4, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 61.9, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 969.36, "stop": 929.14, "t1": 1029.68, "t2": 1069.9, "t3": 1130.23, "risk_pct": 4.15, "qty": 124.0, "capital_used": 120201.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "BAN10", "sector": "Bank", "sector_status": "IMPROVING", "close": 1057.33, "ret1": 0.0079, "ret5": 0.013, "ret21": 0.0659, "rsi": 54.6834, "atr_pct": 0.0204, "vol_ratio": 1.3201, "deliv_per": 51.54, "deliv_ratio": 0.9737, "ats_ratio": 0.944, "acc_days10": 0, "turnover_cr": 258.4734, "deal_net_cr": 0.0, "whale_score": 13.1, "hype_score": 15.8, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 60.7, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1057.33, "stop": 1024.97, "t1": 1105.87, "t2": 1138.22, "t3": 1186.76, "risk_pct": 3.06, "qty": 154.0, "capital_used": 162829.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "IT09", "sector": "IT", "sector_status": "LAGGING", "close": 1448.92, "ret1": 0.0055, "ret5": 0.0334, "ret21": 0.0363, "rsi": 51.1621, "atr_pct": 0.027, "vol_ratio": 1.0474, "deliv_per": 51.72, "deliv_ratio": 1.038, "ats_ratio": 1.0477, "acc_days10": 0, "turnover_cr": 76.9391, "deal_net_cr": 0.0, "whale_score": 11.0, "hype_score": 17.2, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 60.6, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1448.92, "stop": 1390.3, "t1": 1536.84, "t2": 1595.46, "t3": 1683.38, "risk_pct": 4.05, "qty": 85.0, "capital_used": 123158.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "PHA03", "sector": "Pharma", "sector_status": "IMPROVING", "close": 738.8, "ret1": 0.0205, "ret5": 0.0511, "ret21": 0.0318, "rsi": 57.2617, "atr_pct": 0.0263, "vol_ratio": 0.6252, "deliv_per": 43.65, "deliv_ratio": 0.9041, "ats_ratio": 1.0499, "acc_days10": 0, "turnover_cr": 32.4396, "deal_net_cr": 0.0, "whale_score": 9.9, "hype_score": 22.8, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 60.1, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 738.8, "stop": 709.67, "t1": 782.5, "t2": 811.63, "t3": 855.33, "risk_pct": 3.94, "qty": 171.0, "capital_used": 126335.0, "pick_type": "TREND", "rank_in_sector": 3 }, { "symbol": "FIN07", "sector": "Fin Services", "sector_status": "LAGGING", "close": 2923.16, "ret1": 0.051, "ret5": 0.06, "ret21": 0.2756, "rsi": 81.3246, "atr_pct": 0.0236, "vol_ratio": 1.0939, "deliv_per": 45.3, "deliv_ratio": 1.0964, "ats_ratio": 0.9688, "acc_days10": 1, "turnover_cr": 623.4009, "deal_net_cr": 0.0, "whale_score": 19.3, "hype_score": 27.6, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["not_extended"], "composite": 59.6, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 2923.16, "stop": 2819.66, "t1": 3078.41, "t2": 3181.92, "t3": 3337.17, "risk_pct": 3.54, "qty": 48.0, "capital_used": 140312.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "REA02", "sector": "Realty", "sector_status": "IMPROVING", "close": 1703.44, "ret1": -0.0054, "ret5": 0.009, "ret21": -0.0047, "rsi": 54.5783, "atr_pct": 0.0184, "vol_ratio": 0.8815, "deliv_per": 47.86, "deliv_ratio": 1.0063, "ats_ratio": 1.0012, "acc_days10": 0, "turnover_cr": 300.297, "deal_net_cr": 0.0, "whale_score": 2.3, "hype_score": 12.8, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 59.6, "whale": false, "hype": false, "is_safe": true, "is_swing": false, "entry": 1703.44, "stop": 1656.39, "t1": 1774.02, "t2": 1821.07, "t3": 1891.65, "risk_pct": 2.76, "qty": 106.0, "capital_used": 180565.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "PHA01", "sector": "Pharma", "sector_status": "IMPROVING", "close": 1279.29, "ret1": -0.0031, "ret5": 0.0222, "ret21": 0.0035, "rsi": 58.0028, "atr_pct": 0.0191, "vol_ratio": 0.7533, "deliv_per": 57.58, "deliv_ratio": 1.0373, "ats_ratio": 0.9762, "acc_days10": 0, "turnover_cr": 307.1714, "deal_net_cr": 0.0, "whale_score": 5.9, "hype_score": 12.0, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 59.1, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1279.29, "stop": 1242.54, "t1": 1334.41, "t2": 1371.16, "t3": 1426.27, "risk_pct": 2.87, "qty": 136.0, "capital_used": 173983.0, "pick_type": "TREND", "rank_in_sector": 4 }, { "symbol": "FIN03", "sector": "Fin Services", "sector_status": "LAGGING", "close": 3160.65, "ret1": 0.0235, "ret5": 0.082, "ret21": 0.2244, "rsi": 86.7647, "atr_pct": 0.0216, "vol_ratio": 1.0561, "deliv_per": 56.45, "deliv_ratio": 1.0261, "ats_ratio": 1.0751, "acc_days10": 1, "turnover_cr": 130.7636, "deal_net_cr": 0.0, "whale_score": 16.0, "hype_score": 27.0, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["not_extended"], "composite": 58.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 3160.65, "stop": 3058.28, "t1": 3314.2, "t2": 3416.57, "t3": 3570.11, "risk_pct": 3.24, "qty": 48.0, "capital_used": 151711.0, "pick_type": "", "rank_in_sector": 0 }, { "symbol": "MED05", "sector": "Media", "sector_status": "LAGGING", "close": 293.26, "ret1": 0.0341, "ret5": 0.034, "ret21": 0.0572, "rsi": 53.4395, "atr_pct": 0.023, "vol_ratio": 1.8667, "deliv_per": 67.11, "deliv_ratio": 1.1989, "ats_ratio": 1.5419, "acc_days10": 2, "turnover_cr": 188.7254, "deal_net_cr": 0.0, "whale_score": 52.1, "hype_score": 25.5, "trend_score": 65.0, "safety_score": 100.0, "safety_flags": [], "composite": 58.2, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 293.26, "stop": 283.14, "t1": 308.43, "t2": 318.55, "t3": 333.72, "risk_pct": 3.45, "qty": 494.0, "capital_used": 144870.0, "pick_type": "SWING", "rank_in_sector": 1 }, { "symbol": "PHA05", "sector": "Pharma", "sector_status": "IMPROVING", "close": 1877.68, "ret1": -0.0382, "ret5": 0.0307, "ret21": 0.0406, "rsi": 51.8158, "atr_pct": 0.0285, "vol_ratio": 0.9077, "deliv_per": 51.21, "deliv_ratio": 1.0217, "ats_ratio": 0.9952, "acc_days10": 0, "turnover_cr": 689.8865, "deal_net_cr": 0.0, "whale_score": 0.6, "hype_score": 15.2, "trend_score": 80.0, "safety_score": 100.0, "safety_flags": [], "composite": 57.8, "whale": false, "hype": false, "is_safe": false, "is_swing": false, "entry": 1877.68, "stop": 1801.49, "t1": 1991.97, "t2": 2068.16, "t3": 2182.45, "risk_pct": 4.06, "qty": 65.0, "capital_used": 122049.0, "pick_type": "TREND", "rank_in_sector": 5 }, { "symbol": "PHA12", "sector": "Pharma", "sector_status": "IMPROVING", "close": 210.81, "ret1": 0.0003, "ret5": 0.0343, "ret21": 0.0095, "rsi": 56.4383, "atr_pct": 0.0236, "vol_ratio": 1.5641, "deliv_per": 21.67, "deliv_ratio": 0.5216, "ats_ratio": 0.9453, "acc_days10": 0, "turnover_cr": 59.7524, "deal_net_cr": 0.0, "whale_score": 13.4, "hype_score": 50.8, "trend_score": 80.0, "safety_score": 83.0, "safety_flags": ["delivery_ok"], "composite": 57.6, "whale": false, "hype": false, "is_safe": false, "is_swing": true, "entry": 210.81, "stop": 203.35, "t1": 222.0, "t2": 229.46, "t3": 240.65, "risk_pct": 3.54, "qty": 670.0, "capital_used": 141243.0, "pick_type": "", "rank_in_sector": 0 }], "backtest": { "hold_days": 10, "signal_days": 60, "first": "2026-06-22", "last": "2026-12-03", "universe_avg_ret": 0.0062, "overall": { "trades": 300, "win_rate": 0.47, "avg_ret": 0.0086, "avg_r": 0.25, "t1_hit": 0.387, "stopped": 0.447, "target": 0.177 }, "sector_leaders": { "trades": 300, "win_rate": 0.473, "avg_ret": 0.0085, "avg_r": 0.26, "t1_hit": 0.39, "stopped": 0.45, "target": 0.187 }, "by_type": { "SAFE": { "trades": 257, "win_rate": 0.459, "avg_ret": 0.0079, "avg_r": 0.23, "t1_hit": 0.393, "stopped": 0.451, "target": 0.167 }, "SWING": { "trades": 43, "win_rate": 0.535, "avg_ret": 0.0131, "avg_r": 0.37, "t1_hit": 0.349, "stopped": 0.419, "target": 0.233 } }, "recent": [{ "book": "overall", "date": "2026-11-23", "symbol": "MET02", "sector": "Metal", "type": "SAFE", "ret": -0.0045, "r": -0.205, "why": "time", "t1": false }, { "book": "overall", "date": "2026-11-23", "symbol": "REA08", "sector": "Realty", "type": "SAFE", "ret": -0.0353, "r": -0.9575, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-23", "symbol": "REA02", "sector": "Realty", "type": "SAFE", "ret": -0.0178, "r": -0.5928, "why": "time", "t1": false }, { "book": "overall", "date": "2026-11-23", "symbol": "ENE02", "sector": "Energy", "type": "SAFE", "ret": -0.0314, "r": -0.9044, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-23", "symbol": "MET12", "sector": "Metal", "type": "SAFE", "ret": -0.0312, "r": -0.8321, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-25", "symbol": "FIN08", "sector": "Fin Services", "type": "SAFE", "ret": 0.02, "r": 0.7042, "why": "time", "t1": true }, { "book": "overall", "date": "2026-11-25", "symbol": "ENE10", "sector": "Energy", "type": "SAFE", "ret": -0.0303, "r": -1.059, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-25", "symbol": "MET02", "sector": "Metal", "type": "SAFE", "ret": -0.0248, "r": -0.793, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-25", "symbol": "ENE07", "sector": "Energy", "type": "SWING", "ret": -0.0385, "r": -1.1544, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-25", "symbol": "MET12", "sector": "Metal", "type": "SAFE", "ret": -0.0473, "r": -1.1684, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-27", "symbol": "REA03", "sector": "Realty", "type": "SAFE", "ret": 0.1051, "r": 2.6411, "why": "target", "t1": true }, { "book": "overall", "date": "2026-11-27", "symbol": "ENE10", "sector": "Energy", "type": "SAFE", "ret": -0.0301, "r": -1.0021, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-27", "symbol": "ENE03", "sector": "Energy", "type": "SAFE", "ret": 0.0043, "r": 0.1705, "why": "time", "t1": true }, { "book": "overall", "date": "2026-11-27", "symbol": "AUT11", "sector": "Auto", "type": "SAFE", "ret": -0.0295, "r": -1.017, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-11-27", "symbol": "AUT07", "sector": "Auto", "type": "SAFE", "ret": 0.0284, "r": 0.7981, "why": "time", "t1": true }, { "book": "overall", "date": "2026-12-01", "symbol": "FIN02", "sector": "Fin Services", "type": "SAFE", "ret": 0.0598, "r": 1.7462, "why": "time", "t1": true }, { "book": "overall", "date": "2026-12-01", "symbol": "ENE05", "sector": "Energy", "type": "SAFE", "ret": -0.0308, "r": -0.9951, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-12-01", "symbol": "MET04", "sector": "Metal", "type": "SAFE", "ret": -0.0351, "r": -1.0764, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-12-01", "symbol": "MET01", "sector": "Metal", "type": "SAFE", "ret": 0.0668, "r": 2.5168, "why": "target", "t1": true }, { "book": "overall", "date": "2026-12-01", "symbol": "ENE06", "sector": "Energy", "type": "SAFE", "ret": -0.0389, "r": -0.9797, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-12-03", "symbol": "ENE06", "sector": "Energy", "type": "SAFE", "ret": -0.0407, "r": -1.0775, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-12-03", "symbol": "FIN03", "sector": "Fin Services", "type": "SWING", "ret": 0.0853, "r": 2.6105, "why": "target", "t1": true }, { "book": "overall", "date": "2026-12-03", "symbol": "FIN10", "sector": "Fin Services", "type": "SWING", "ret": -0.0165, "r": -0.7531, "why": "stop", "t1": false }, { "book": "overall", "date": "2026-12-03", "symbol": "MET07", "sector": "Metal", "type": "SAFE", "ret": 0.0808, "r": 2.2812, "why": "time", "t1": true }, { "book": "overall", "date": "2026-12-03", "symbol": "ENE07", "sector": "Energy", "type": "SAFE", "ret": -0.041, "r": -1.3037, "why": "stop", "t1": false }], "note": "Walk-forward on cached bhavcopy: each past day re-scored using only data up to that day; entry = next open; exit at stop, T2 (2.5R) or after hold days. Bulk/block deals are not in the backtest (no history). Past results do not guarantee future results." } };
+    let D = __DATA__;
     const $ = s => document.querySelector(s), pct = (x, d = 1) => (x * 100).toFixed(d) + '%', n2 = x => (+x).toFixed(2);
     const cls = x => x >= 0 ? 'up' : 'dn';
     const TABS = {
+      swing_report: { t: 'AI Swing Report', d: 'Rule-based report: setup type, 100-point score, entry zone, technical stop, targets with their basis, risk/reward, holding window and what would invalidate the trade. No fundamentals or news are checked.', c: [] },
       top5_overall: {
-        t: 'Top 5 overall', d: 'Best 5 across the whole market (max 2 per sector): non-hype, trend ≥ 60, safety ≥ 66, ranked by composite with a bonus for swing/safe setups.',
+        t: 'Top 5 overall', d: 'Up to 5 picks, max 2 per sector; non-hype, trend ≥ 60, safety ≥ 66. SWING first; SAFE only in a LEADING sector with Whale ≥ 65. Sectors must be LEADING/IMPROVING (gate lifts above 60% breadth). Breadth 40–55%: LEADING + SWING + Whale ≥ 60 at half risk. Below 40%: no picks.',
         c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['pick_type', 'Type', 'l'], ['entry', 'Buy near', n2], ['stop', 'Stop loss', n2], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['risk_pct', 'Risk %', n2], ['qty', 'Qty', x => x], ['whale_score', 'Whale', x => x], ['composite', 'Score', x => x]]
+      },
+      potential_top5: {
+        t: 'Potential top 5 (low → turning up)', d: 'Stocks still LOW in their 6-month range (≥15% below the high, bottom 40% of range) that have started turning: RSI rising from the weak zone, higher low, back above 5-EMA, plus buyer footprints (volume/delivery/bulk deals). CONFIRMED = all conditions met; EARLY = still low and basing but buyers not yet confirmed (smaller position / wait for a close above the prior 5-day high). Stop = under recent low.',
+        c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['potential_tier', 'Tier', 'l'], ['close', 'Buy near', n2], ['drawdown', 'Below 6M high', x => pct(x, 0)], ['range_pos', '6M range pos', x => pct(x, 0)], ['rsi', 'RSI', n2], ['vol_ratio', 'Vol×', n2], ['deliv_ratio', 'Deliv×', n2], ['deal_net_cr', 'Bulk/block ₹Cr', x => n2(x)], ['stop', 'Stop loss', n2], ['qty', 'Qty', x => x], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['potential_score', 'Potential', x => x]]
+      },
+      potential_by_sector: {
+        t: 'Potential per sector', d: 'Up to 5 low-zone reversal candidates in each sector — including weak sectors that may be bottoming.',
+        c: [['sector', 'Sector', 'l'], ['rank_in_sector', '#', x => x]].concat([['symbol', 'Stock', 'l'], ['potential_tier', 'Tier', 'l'], ['close', 'Buy near', n2], ['drawdown', 'Below 6M high', x => pct(x, 0)], ['range_pos', '6M range pos', x => pct(x, 0)], ['rsi', 'RSI', n2], ['vol_ratio', 'Vol×', n2], ['deliv_ratio', 'Deliv×', n2], ['deal_net_cr', 'Bulk/block ₹Cr', x => n2(x)], ['stop', 'Stop loss', n2], ['qty', 'Qty', x => x], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['potential_score', 'Potential', x => x]].slice(0))
+      },
+      potential: {
+        t: 'All potential stocks', d: 'Every stock passing the low-zone reversal screen today, best first.',
+        c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['potential_tier', 'Tier', 'l'], ['close', 'Buy near', n2], ['drawdown', 'Below 6M high', x => pct(x, 0)], ['range_pos', '6M range pos', x => pct(x, 0)], ['rsi', 'RSI', n2], ['vol_ratio', 'Vol×', n2], ['deliv_ratio', 'Deliv×', n2], ['deal_net_cr', 'Bulk/block ₹Cr', x => n2(x)], ['stop', 'Stop loss', n2], ['qty', 'Qty', x => x], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['potential_score', 'Potential', x => x]]
       },
       top5: {
         t: 'Sector leaders', d: 'Best stock from each of the top-5 sectors: swing setup first, else safe trend, else best trend. Stop = tighter of 1.5×ATR / 10-day low.',
         c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['pick_type', 'Type', 'l'], ['entry', 'Buy near', n2], ['stop', 'Stop loss', n2], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['risk_pct', 'Risk %', n2], ['qty', 'Qty', x => x], ['composite', 'Score', x => x]]
       },
       swing: {
-        t: 'Swing setups', d: 'Trend + (whale or volume surge) + near 20-day breakout, not hype. Entry = close; qty uses your capital & risk %.',
+        t: 'Swing setups', d: 'Trend + (whale or volume surge) + near 20-day breakout, not hype. Entry = close; qty uses your account size & max risk %.',
         c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['entry', 'Entry', n2], ['stop', 'Stop', n2], ['t1', 'T1', n2], ['t2', 'T2', n2], ['t3', 'T3', n2], ['risk_pct', 'Risk %', n2], ['qty', 'Qty', x => x], ['vol_ratio', 'Vol×', n2], ['deliv_per', 'Deliv %', x => n2(x)], ['composite', 'Score', x => x]]
       },
       safe: {
@@ -321,37 +816,237 @@
       },
       by_sector: {
         t: 'Top 5 per sector', d: 'Up to 5 best non-hype trending stocks in every sector, sectors ordered strongest first. # = rank inside the sector.',
-        c: [['sector', 'Sector', 'l'], ['rank_in_sector', '#', x => x], ['symbol', 'Stock', 'l'], ['pick_type', 'Type', 'l'], ['entry', 'Buy near', n2], ['stop', 'Stop loss', n2], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['trend_score', 'Trend', x => x], ['safety_score', 'Safety', x => x], ['composite', 'Score', x => x]]
+        c: [['sector', 'Sector', 'l'], ['rank_in_sector', '#', x => x], ['symbol', 'Stock', 'l'], ['pick_type', 'Type', 'l'], ['entry', 'Buy near', n2], ['stop', 'Stop loss', n2], ['qty', 'Qty', x => x], ['t1', 'Target 1', n2], ['t2', 'Target 2', n2], ['t3', 'Target 3', n2], ['trend_score', 'Trend', x => x], ['safety_score', 'Safety', x => x], ['composite', 'Score', x => x]]
       },
       leaders: {
         t: 'Top composite leaders', d: 'Composite = 35% trend + 25% whale + 20% safety + 20% sector strength.',
         c: [['symbol', 'Stock', 'l'], ['sector', 'Sector', 'l'], ['sector_status', 'Sector status', 'l'], ['close', 'Close', n2], ['ret21', '1M', x => pct(x), 'c'], ['whale_score', 'Whale', x => x], ['trend_score', 'Trend', x => x], ['safety_score', 'Safety', x => x], ['composite', 'Score', x => x]]
       }
     };
-    let tab = 'top5_overall', sortKey = null, sortDir = -1;
+
+    function botStatus(m) {
+      const IST = ms => new Date(ms + 19800000);               // read UTC fields of this as IST wall-clock
+      const now = IST(Date.now()), pad = x => String(x).padStart(2, '0');
+      if (m.demo) return ['#8b94a1', 'DEMO', 'Synthetic data — waiting for the first real bot run', '']
+      const a = new Date(m.asof + 'T00:00:00Z'); let lag = 0;
+      const cutoff = now.getUTCHours() >= 19 ? 0 : 1;
+      for (let d = new Date(a.getTime() + 864e5); d <= new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - cutoff)); d = new Date(d.getTime() + 864e5)) if (d.getUTCDay() % 6) lag++;
+      const sch = [[18, 7], [18, 37], [19, 17], [20, 23], [22, 11]]; let nx = null;
+      for (let k = 0; k < 8 && !nx; k++) {
+        const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + k)); if (day.getUTCDay() % 6 == 0) continue;
+        for (const [h, mi] of sch) { const c = new Date(day.getTime() + h * 36e5 + mi * 6e4); if (c > now) { nx = c; break } }
+      }
+      const next = nx ? `${nx.getUTCDate()}-${nx.toLocaleString('en', { month: 'short', timeZone: 'UTC' })} ${pad(nx.getUTCHours())}:${pad(nx.getUTCMinutes())} IST` : '';
+      const w = (m.warnings || []).length ? ` · ⚠ ${m.warnings.length} warning(s): ${m.warnings[0]}` : '';
+      const info = `Last run ${m.generated} · ${m.sessions} sessions loaded · ${m.deals_used} bulk/block deals${w} · next run ${next}`;
+      if (lag === 0) return ['#0f9d58', 'LIVE · up to date', 'Latest session ' + m.asof + (m.new_session ? ' (new today)' : ''), info];
+      if (lag === 1) return ['#e8a100', 'WAITING', 'Latest NSE session not published/processed yet — bot retries until 22:11 IST', info];
+      return ['#d93025', 'STALE · ' + lag + ' sessions behind', 'Bot may be failing (or market holidays). Check GitHub → Actions.', info];
+    }
+
+    let tab = 'swing_report', sortKey = null, sortDir = -1;
+    const load = k => { try { return localStorage.getItem(k) } catch (e) { return null } }, save = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } };
+    let ACCT = +load('acct') || 0, RISK = +load('risk') || 0, HIDE = load('hide0') === '1';
+    const regimeOf = b => b >= 55 ? 'BULLISH' : b >= 40 ? 'CHOPPY' : 'RISK_OFF';
+    const acct = () => ACCT || D.meta.account || 16000, risk = () => RISK || D.meta.max_risk_pct || 1.5;
+
+    function qtyOf(r) {
+      const buy = r.entry ?? r.close, d = buy - r.stop, half = regimeOf(D.meta.pct_above_ema50) === 'CHOPPY' ? .5 : 1;
+      return d > 0 ? Math.floor(Math.min(acct() * risk() / 100 * half / d, acct() * .30 / buy)) : 0
+    }
+
+    for (const [id, f] of [['acct', v => ACCT = +v], ['risk', v => RISK = +v]]) $('#' + id).onchange = e => { const v = Math.max(0, +e.target.value); f(v); save(id, v); render() };
+    $('#hide0').onchange = e => { HIDE = e.target.checked; save('hide0', HIDE ? '1' : '0'); render() };
+    const STATUS = { published: '✔ Today\'s data published', not_published: '⏳ Not published by NSE (or market holiday)', download_failed: '✖ Download failed', no_session: 'Weekend, no session' };
+
+    function drawHistory(m) {
+      const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10), s = m.today_status;
+      $('#nodata').innerHTML = m.run_date === today && (s === 'not_published' || s === 'download_failed') ? `<div class="banner"><b>${s === 'download_failed' ? 'Today\'s NSE data could not be downloaded.' : 'Today\'s data is not published by NSE yet (or it is a market holiday).'}</b> Showing the last available session: ${m.asof}. Last checked ${m.generated}.</div>` : '';
+      const log = m.run_log || [];
+      $('#hist').innerHTML = log.length ? '<table><tr><th class="l">Checked (IST)</th><th class="l">Result</th><th>Data shown</th></tr>' + log.map(x => `<tr><td class="l">${x.time}</td><td class="l">${STATUS[x.status] || x.status}</td><td>${x.asof}</td></tr>`).join('') + '</table>' : '<p class="sub" style="padding:12px">History starts with the next bot run.</p>';
+    }
+
+    const WF = 'https://github.com/Hatib027/nse-swing/actions/workflows/daily.yml';
+    const say = t => $('#runmsg').innerHTML = t + ` <a href="${WF}" target="_blank" rel="noopener" style="color:var(--b)">Open on GitHub</a>`;
+    function forgetToken() { try { localStorage.removeItem('ghtoken') } catch (e) { } say('Token removed from this browser.') }
+
+    async function runBot() {
+      let t = null; try { t = localStorage.getItem('ghtoken') } catch (e) { }
+      t = t || (prompt('Paste a fine-grained GitHub token (only this repo, Actions: read and write). It is saved in this browser only.') || '').trim();
+      if (!t) return say('No token entered.');
+      say('Starting…');
+      try {
+        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily.yml/dispatches`, { method: 'POST', headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'master' }) });
+        if (a.status === 401 || a.status === 403 || a.status === 404) { forgetToken(); return say(`GitHub refused the token (HTTP ${a.status}).`) }
+        if (!a.ok) return say('Could not start (HTTP ' + a.status + ').');
+        try { localStorage.setItem('ghtoken', t) } catch (e) { }
+        say('✔ Run requested. It should appear below shortly.'); setTimeout(() => { runEtag = null; pollRun() }, 8000);
+      } catch (e) { say('Could not reach GitHub.') }
+    }
+
+    let LIST = null; const STEPS = {};
+    const istDay = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const istTime = t => new Date(t).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+    function dataOf(r) {
+      if (r.status !== 'completed') return '… running';
+      const a = Date.parse(r.run_started_at || r.created_at) - 60000, z = Date.parse(r.updated_at) + 60000;
+      const x = (D.meta.run_log || []).find(x => { const t = Date.parse(x.time.replace(' ', 'T') + ':00+05:30'); return t >= a && t <= z });
+      if (x) return `${STATUS[x.status] || x.status} (data ${x.asof})`;
+      return r.conclusion === 'success' ? 'Not recorded' : 'Unknown, run did not finish (see steps)';
+    }
+
+    function drawActions(list) {
+      if (list) LIST = list; if (!LIST) return;
+      const today = istDay(Date.now()), runs = LIST.filter(r => istDay(r.created_at) === today);
+      const n = c => runs.filter(r => r.conclusion === c).length;
+      $('#actions').innerHTML = `<p style="padding:10px 14px 0;margin:0"><b>Today (${today}):</b> ${runs.length} run(s) · ✔ ${n('success')} success · ✖ ${n('failure')} failed · ${runs.length - n('success') - n('failure')} other</p>` + (runs.length ? '<table><tr><th class="l">Run</th><th class="l">Started (IST)</th><th class="l">Trigger</th><th class="l">Result</th><th class="l">NSE data</th><th class="l">Steps</th></tr>' + runs.map(r => `<tr><td class="l"><a href="${r.html_url}" target="_blank" rel="noopener">#${r.run_number}</a></td><td class="l">${istTime(r.run_started_at || r.created_at)}</td><td class="l">${r.event === 'workflow_dispatch' ? 'manual' : r.event}</td><td class="l ${r.conclusion === 'success' ? 'up' : r.conclusion === 'failure' ? 'dn' : ''}">${r.conclusion || r.status}</td><td class="l">${dataOf(r)}</td><td class="l">${STEPS[r.id] || `<button onclick="loadSteps(${r.id})" style="border:1px solid var(--bd);background:var(--surface);color:var(--tx);border-radius:6px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer">show</button>`}</td></tr>`).join('') + '</table>' : '<p class="sub" style="padding:12px">No runs today yet.</p>');
+    }
+
+    async function loadSteps(id) {
+      try {
+        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${id}/jobs`); if (!a.ok) throw new Error('HTTP ' + a.status);
+        const st = ((await a.json()).jobs[0] || {}).steps || [];
+        STEPS[id] = st.map(x => `${x.conclusion === 'success' ? '✔' : x.conclusion === 'failure' ? '✖' : x.conclusion === 'skipped' ? '–' : '…'} ${x.name}`).join('<br>') || 'no steps yet';
+        if (st.some(x => x.status !== 'completed')) setTimeout(() => delete STEPS[id], 30000);
+      } catch (e) { STEPS[id] = 'unavailable (' + e.message + '), open the run link' }
+      drawActions();
+    }
+
+    const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+    function drawReport() {
+      const R = D.swing_report; if (!R) return '<p class="sub">The AI Swing Report is generated by the next bot run.</p>';
+      const g = R.regime, col = { 'Strong Bullish': 'var(--g)', 'Mild Bullish': 'var(--g)', 'Sideways': 'var(--a)', 'Mild Bearish': 'var(--r)', 'Strong Bearish': 'var(--r)' }[g.label] || 'var(--mu)';
+      const head = `<div class="card" style="border-left:4px solid ${col};padding:12px 16px"><b style="color:${col}">Market regime: ${g.label}</b> (${g.points > 0 ? '+' : ''}${g.points} pts) · at most ${g.max_picks} pick(s) · BUY CANDIDATE needs score ≥ ${g.min_score}
+  <div class="sub">${esc(g.reasons.join(' · '))} · benchmark: ${esc(g.benchmark)}</div></div>`;
+      const card = (p, i, watch) => {
+        const q = qtyOf(p), sc = p.status === 'BUY CANDIDATE' ? 'BUY' : p.status;
+        return `<div class="rc"><h3>${watch ? '' : '#' + (i + 1) + ' '}${esc(p.name)} <span class="sub">(${esc(p.symbol)}) · ${esc(p.sector)} · sector ${esc(p.sector_status)}</span>
+   <span class="st st-${sc}">${esc(p.status)}</span></h3>
+   <div class="sub">₹${n2(p.close)} · ${esc(R.price_timestamp)} · <b>${esc(p.setup_code)}. ${esc(p.setup)}</b> · score <b>${p.score}</b>/100 (${esc(p.score_class)}) · holding: ${esc(p.holding)}</div>
+   <div class="g"><div><b>${n2(p.entry_lo)} – ${n2(p.entry_hi)}</b><span>Entry zone (do not chase above)</span></div>
+    <div><b class="dn">${n2(p.stop)}</b><span>Stop-loss · risk ${n2(p.risk_pct)}%</span></div>
+    <div><b class="up">${p.t1 == null ? '—' : n2(p.t1)}</b><span>Target 1 · ${esc(p.t1_basis)} · ${p.rr1 == null ? '' : n2(p.rr1) + 'R'}</span></div>
+    <div><b class="up">${p.t2 == null ? '—' : n2(p.t2)}</b><span>Target 2 · ${esc(p.t2_basis)} · ${p.rr2 == null ? '' : n2(p.rr2) + 'R'}</span></div>
+    <div><b class="up">${p.t3 == null ? '—' : n2(p.t3)}</b><span>Target 3 ${p.t3 == null ? '(none technically justified)' : '· ' + esc(p.t3_basis)}</span></div>
+    <div><b>${q > 0 ? q + ' sh · ₹' + Math.round(q * p.entry).toLocaleString('en-IN') : '0 — not affordable'}</b><span>Qty for your account/risk</span></div></div>
+   <div class="sub">Points — technical ${p.tech_pts}/30 · sector ${p.sector_pts}/20 · momentum &amp; volume ${p.momvol_pts}/20 · risk/reward ${p.rr_pts}/10 · fundamentals: <b>NOT CHECKED</b></div>
+   <div class="sub">${esc(p.technicals)}</div>
+   ${p.wait_reason ? `<div class="lbl">Why WAIT</div><div>${esc(p.wait_reason)}</div>` : ''}
+   <div class="lbl">Bullish catalysts</div><ul>${(p.catalysts || []).map(x => '<li>' + esc(x) + '</li>').join('') || '<li>—</li>'}</ul>
+   <div class="lbl">Risks</div><ul>${(p.risks || []).map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+   <div class="lbl">Trade is invalid if</div><div>${esc(p.invalidation)}</div></div>`
+      };
+      const body = R.picks.length ? R.picks.map((p, i) => card(p, i, false)).join('') : `<div class="off" style="font-size:15px">${esc(R.message)}</div>`;
+      const watch = (R.watch || []).length ? `<h2 style="margin:20px 0 10px">Watch list — WAIT (${R.watch.length})</h2>` + R.watch.map((p, i) => card(p, i, true)).join('') : '';
+      return head + body + watch + `<div class="foot"><b>Data timestamp:</b> ${esc(R.price_timestamp)} · <b>Source:</b> ${esc(R.source)}<br><b>Assumptions:</b> ${esc(R.assumptions)}<br><b>Limitations:</b> ${esc(R.limitations)}<br>Research and decision support only — all trade decisions need your own approval. Not investment advice.</div>`;
+    }
+
+    function drawEngineBT() {
+      const b = D.backtest, e = b && b.engine; if (!e || !e.overall) return '';
+      const row = (n, x) => x ? `<tr><td class="l">${n}</td><td>${x.trades}${x.trades < 30 ? ' ⚠' : ''}</td><td>${pct(x.win_rate, 0)}</td><td class="${cls(x.gross_ret)}">${pct(x.gross_ret, 2)}</td><td class="${cls(x.avg_ret)}">${pct(x.avg_ret, 2)}</td><td>${x.avg_r}</td><td>${x.profit_factor ?? '∞'}</td><td>${pct(x.max_dd, 1)}</td></tr>` : '';
+      const names = { A: 'A Breakout', B: 'B Breakout retest', C: 'C Trend following', D: 'D Pullback', E: 'E Momentum', F: 'F Reversal' };
+      const bm = Object.entries(e.benchmark || {}).map(([h, v]) => `${h}d: universe ${pct(v.universe_net, 2)}${v.nifty_net == null ? '' : ' · ' + (String(e.benchmark_source).startsWith('NIFTY') ? 'NIFTY 50' : 'benchmark proxy') + ' ' + pct(v.nifty_net, 2)}`).join(' | ');
+      return `<h2>AI Swing Report — walk-forward track record by setup</h2><p class="d">${esc(e.note)} Net of ${b.cost_pct.toFixed(2)}% round-trip cost + ${b.slippage_pct}% slippage. Benchmarks (same entry/exit timing, net): ${bm}. ⚠ = fewer than 30 trades. Regime days: ${esc(JSON.stringify(e.regime_days))}.</p>
+ <div class="scroll"><table><tr><th class="l">Bucket</th><th>Trades</th><th>Win rate</th><th>Gross avg</th><th>Net avg</th><th>Avg R (expectancy)</th><th>Profit factor</th><th>Max DD</th></tr>
+ ${row('All setups', e.overall)}${row('· in-sample (first 60% of days)', e.in_sample)}${row('· out-of-sample (last 40%)', e.out_of_sample)}
+ ${Object.entries(e.by_setup || {}).map(([k, v]) => row('· ' + (names[k] || k), v)).join('')}</table></div>`;
+    }
+
     function render() {
-      const m = D.meta;
-      $('#sub').textContent = `Data as of ${m.asof} (NSE EOD bhavcopy, ~6 PM IST) · generated ${m.generated} · capital ₹${m.capital.toLocaleString('en-IN')} · risk ${m.risk_pct}%/trade`;
+      const m = D.meta, reg = regimeOf(m.pct_above_ema50);
+      drawHistory(m); drawActions();
+      $('#acct').value = acct(); $('#risk').value = risk(); $('#hide0').checked = HIDE;
+      $('#sizenote').textContent = `Qty = the smaller of (risk ₹ ÷ (buy − stop)) and (30% of account ÷ buy), rounded down. Max risk per trade now ₹${Math.floor(acct() * risk() / 100 * (reg === 'CHOPPY' ? .5 : 1))}${reg === 'CHOPPY' ? ' (0.5R, choppy market)' : ''}. Qty 0 = too expensive or stop too wide.`;
+      $('#regime').innerHTML = reg === 'RISK_OFF' ? `<div class="off">⛔ Risk-Off / Cash Mode — only ${m.pct_above_ema50}% of stocks are above their 50-EMA (below 40%). No Top 5 picks.</div>` :
+        reg === 'CHOPPY' ? `<div class="banner"><b>Choppy market (${m.pct_above_ema50}% above 50-EMA).</b> Only LEADING-sector SWING setups with Whale ≥ 60, at half risk.</div>` : '';
+      $('#sub').textContent = `Data as of ${m.asof} (NSE EOD bhavcopy, ~6 PM IST) · generated ${m.generated} · account ₹${acct().toLocaleString('en-IN')} · max risk ${risk()}%/trade`;
       $('#banner').innerHTML = m.demo ? '<div class="banner"><b>Demo data.</b> Synthetic prices for layout testing. The daily bot replaces this with real NSE data after its first successful run.</div>' : '';
       const k = [['Universe', m.universe], ['Advancers / Decliners', m.advancers + ' / ' + m.decliners], ['Above 50-EMA', m.pct_above_ema50 + '%'], ['Top sectors', m.top_sectors.slice(0, 3).join(', ')], ['Swing / Safe', (D.swing || []).length + ' / ' + (D.safe || []).length], ['Whales / Hype', D.whales.length + ' / ' + D.hype.length]];
       $('#kpis').innerHTML = k.map(x => `<div class="k"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
       const mx = Math.max(...D.sectors.map(s => Math.abs(s.ret21)), .01);
-      $('#sectors').innerHTML = D.sectors.map(s => `<div class="sec"><div>${s.sector} <span class="pill ${s.status}">${s.status}</span></div>
-  <div class="bar"><i style="width:${s.score}%;background:${s.score >= 65 ? 'var(--g)' : s.score >= 45 ? 'var(--a)' : 'var(--r)'}"></i></div>
-  <div class="${cls(s.ret21)}" style="text-align:right" title="score ${s.score}, whales ${s.whales}, hype ${s.hype}">${pct(s.ret21)} 1M · ${s.score}</div></div>`).join('');
+      const bySec = {}; (D.by_sector || []).forEach(r => (bySec[r.sector] = bySec[r.sector] || []).push(r));
+      $('#sectors').innerHTML = D.sectors.map(s => `<div style="margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--bd)"><div class="sec"><div>${s.sector} <span class="pill ${s.status}">${s.status}</span></div>
+  <div class="bar"><i style="width:${s.score}%;background:${s.score >= 65 ? 'linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 70%, white))' : s.score >= 45 ? 'linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 70%, white))' : 'linear-gradient(90deg,var(--r),color-mix(in srgb,var(--r) 70%, white))'}"></i></div>
+  <div class="${cls(s.ret21)}" style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums" title="score ${s.score}, whales ${s.whales}, hype ${s.hype}">${pct(s.ret21)} 1M · ${s.score}</div></div>
+  <div style="font-size:12px;margin-top:6px">${(bySec[s.sector] || []).map(r => `<span class="pill" style="background:var(--bg-2);color:var(--tx-2);border:1px solid var(--bd);margin:3px 5px 3px 0" title="Buy ${n2(r.entry)} · Stop ${n2(r.stop)} · T2 ${n2(r.t2)}">${r.rank_in_sector}. <b>${r.symbol}</b> ${n2(r.entry)} <span class="${cls(r.ret21)}">${pct(r.ret21, 0)}</span></span>`).join('') || '<span class="sub">no qualifying stocks today</span>'}</div></div>`).join('');
+      { const [c, h, d, i] = botStatus(m); $('#status').innerHTML = `<div class="card" style="border-left:4px solid ${c};padding:12px 16px"><b style="color:${c}">● ${h}</b> &nbsp;${d}<div class="sub">${i}</div></div>` }
       const b = D.backtest;
-      $('#bt').innerHTML = b && b.overall ? (() => {
-        const o = b.overall, l = b.sector_leaders, u = b.universe_avg_ret; const row = (n, x) => x ? `<tr><td class="l">${n}</td><td>${x.trades}</td><td>${pct(x.win_rate, 0)}</td><td class="${cls(x.avg_ret)}">${pct(x.avg_ret, 2)}</td><td>${x.avg_r}</td><td>${pct(x.t1_hit, 0)}</td><td>${pct(x.stopped, 0)}</td></tr>` : '';
-        return `<h2>Track record — how these rules did on past data</h2><p class="d">${b.signal_days} signal days (${b.first} → ${b.last}), ${b.hold_days}-session max hold. Buying every liquid stock the same way averaged <b class="${cls(u)}">${pct(u, 2)}</b>. ${b.note}</p><table><tr><th class="l">Book</th><th>Trades</th><th>Win rate</th><th>Avg return</th><th>Avg R</th><th>T1 hit</th><th>Stopped out</th></tr>${row('Top 5 overall', o)}${row('Sector leaders', l)}${Object.entries(b.by_type || {}).map(([k, v]) => row('· ' + k + ' (overall)', v)).join('')}</table>`
-      })() : '';
-      $('#tabs').innerHTML = Object.keys(TABS).map(k => `<button class="${k === tab ? 'on' : ''}" onclick="tab='${k}';sortKey=null;render()">${TABS[k].t} (${(D[k] || []).length})</button>`).join('');
+      $('#bt').innerHTML = b && ('overall_v1' in b) ? (() => {
+        const u = b.universe_net_ret;
+        const row = (n, x) => x ? `<tr><td class="l">${n}</td><td>${x.trades}</td><td>${pct(x.win_rate, 0)}</td><td class="${cls(x.gross_ret)}">${pct(x.gross_ret, 2)}</td><td class="${cls(x.avg_ret)}">${pct(x.avg_ret, 2)}</td><td>${x.avg_r}</td><td>${x.profit_factor ?? '—'}</td><td class="dn">${pct(x.max_dd, 1)}</td><td>${pct(x.t1_hit, 0)}</td><td>${pct(x.stopped, 0)}</td></tr>` : `<tr><td class="l">${n}</td><td>0</td><td colspan="8" class="l">no trades</td></tr>`;
+        return `<h2>Track record — how these rules did on past data</h2><p class="d">${b.signal_days} signal days (${b.first} → ${b.last}), ${b.hold_days}-session max hold. Net = after ${b.cost_pct.toFixed(2)}% round-trip cost and ${b.slippage_pct}% entry slippage; Win rate, Avg R, Profit Factor and Max Drawdown are net. Buying every liquid stock averaged <b class="${cls(u)}">${u == null ? '—' : pct(u, 2)}</b> net. ${b.note}</p><div class="scroll"><table><tr><th class="l">Book</th><th>Trades</th><th>Win rate</th><th>Gross Avg</th><th>Net Avg</th><th>Avg R</th><th>Profit Factor</th><th>Max DD</th><th>T1 hit</th><th>Stopped</th></tr>${row('Top 5 overall — Before (v1)', b.overall_v1)}${row('Top 5 overall — After (v2)', b.overall)}${Object.entries(b.by_type || {}).map(([k, v]) => row('· v2 ' + k, v)).join('')}${row('Sector leaders', b.sector_leaders)}${Object.entries(b.potential || {}).map(([h, v]) => row('Potential, ' + h + '-session hold', v)).join('')}</table></div>`
+      })() : b ? '<p class="d">Track record will appear after the next scanner run.</p>' : '';
+      $('#tabs').innerHTML = Object.keys(TABS).map(k => `<button class="${k === tab ? 'on' : ''}" onclick="tab='${k}';sortKey=null;render()">${TABS[k].t} (${k === 'swing_report' ? ((D.swing_report || {}).picks || []).length : (D[k] || []).length})</button>`).join('');
       const T = TABS[tab]; $('#th').textContent = T.t; $('#td').textContent = T.d;
-      let rows = [...(D[tab] || [])]; if (sortKey) rows.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * sortDir);
+      let rows = (tab === 'swing_report' ? [] : (D[tab] || [])).map(r => ({ ...r, qty: qtyOf(r) })); if (HIDE && T.c.some(c => c[0] === 'qty')) rows = rows.filter(r => r.qty > 0); if (sortKey) rows.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * sortDir);
       $('#tbl').innerHTML = '<tr>' + T.c.map(c => `<th class="${c[2] === 'l' ? 'l' : ''}" onclick="sortKey='${c[0]}';sortDir=${sortKey === null ? -1 : -sortDir};render()">${c[1]}</th>`).join('') + '</tr>' +
-        (rows.length ? rows.map(r => '<tr>' + T.c.map(c => { const f = typeof c[2] === 'function' ? c[2] : (x => x); const v = r[c[0]]; return `<td class="${c[2] === 'l' ? 'l' : ''} ${c[3] === 'c' ? cls(v) : ''}">${c[2] === 'l' ? v : f(v)}</td>` }).join('') + '</tr>').join('') : '<tr><td colspan="12" class="l">No stocks matched today — that is a valid result.</td></tr>');
+        (rows.length ? rows.map(r => `<tr class="${r.qty === 0 && T.c.some(c => c[0] === 'qty') ? 'zero' : ''}">` + T.c.map(c => { const f = typeof c[2] === 'function' ? c[2] : (x => x); const v = r[c[0]]; return `<td class="${c[2] === 'l' ? 'l' : ''} ${c[3] === 'c' ? cls(v) : ''}">${c[2] === 'l' ? v : f(v)}</td>` }).join('') + '</tr>').join('') : '<tr><td colspan="12" class="l" style="padding:16px">Nothing to show — no stock passed the rules (or all have Qty 0 and are hidden). That is a valid result.</td></tr>');
+      { const isR = tab === 'swing_report'; $('#tblwrap').style.display = isR ? 'none' : ''; $('#report').innerHTML = isR ? drawReport() : ''; $('#bt2').innerHTML = drawEngineBT(); }
     }
     fetch('latest.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { D = j; render() } }).catch(() => { });
     render();
+
+    // ───── live bot-run tracker (GitHub Actions API, no login needed for public repos) ─────
+    const REPO = 'Hatib027/nse-swing';
+    let RUN = null, runTimer = null;
+    const fmtDur = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
+
+    function runProgress(job, firstRun) {
+      const steps = (job && job.steps) || []; if (!steps.length) return { pct: 3, step: 'starting', n: 0, total: 0 };
+      const w = s => /nse_scanner/.test(s.name) ? 70 : 3, est = firstRun ? 480 : 150, tot = steps.reduce((a, s) => a + w(s), 0);
+      let done = 0, cur = null;
+      for (const s of steps) {
+        if (s.status === 'completed') done += w(s); else if (s.status === 'in_progress') {
+          cur = s;
+          const el = s.started_at ? (Date.now() - new Date(s.started_at)) / 1000 : 0; done += w(s) * Math.min(el / (/nse_scanner/.test(s.name) ? est : 10), .95)
+        }
+      }
+      return { pct: Math.min(99, Math.round(100 * done / tot)), step: cur ? cur.name.replace(/^Run /, '') : 'finishing', n: steps.filter(s => s.status === 'completed').length, total: steps.length };
+    }
+
+    function drawRun() {
+      const el = $('#run'); if (!RUN) { el.innerHTML = ''; return }
+      if (RUN.err) { el.innerHTML = `<div class="card sub">Bot run status unavailable (${RUN.err}). Check GitHub → Actions meanwhile.</div>`; return }
+      const r = RUN.run, j = RUN.job, live = r.status !== 'completed', t0 = new Date(r.run_started_at || r.created_at);
+      const el_s = (live ? Date.now() : new Date(r.updated_at)) - t0;
+      if (live) {
+        const p = runProgress(j, RUN.first), eta = Math.max(0, (RUN.first ? 540 : 200) - el_s / 1000);
+        el.innerHTML = `<div class="card" style="border-left:4px solid var(--b);padding:12px 16px"><b style="color:var(--b)">⟳ Bot ${r.status === 'queued' ? 'queued' : 'running'}</b> &nbsp;run #${r.run_number} (${r.event === 'push' ? 'started by push' : r.event === 'schedule' ? 'scheduled' : 'manual'}) · step ${p.n}/${p.total}: <i>${p.step}</i>
+   <div class="bar" style="height:12px;margin:10px 0"><i style="width:${p.pct}%;background:linear-gradient(90deg,var(--b),color-mix(in srgb,var(--b) 60%, white))"></i></div>
+   <div class="sub">${p.pct}% · elapsed ${fmtDur(el_s / 1000)} · ~${eta > 5 ? fmtDur(eta) + ' left' : 'almost done'} (${RUN.first ? 'first run downloads ~230 days of data, ~5–10 min' : 'daily runs take ~3 min'}) · <a href="${r.html_url}" target="_blank">live logs</a></div></div>`;
+      } else if (r.conclusion === 'success') {
+        el.innerHTML = `<div class="sub" style="margin-bottom:10px">Last bot run #${r.run_number}: ✔ succeeded in ${fmtDur(el_s / 1000)} · ${new Date(r.updated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST · <a href="${r.html_url}" target="_blank">logs</a></div>`;
+      } else {
+        const f = j && (j.steps || []).find(s => s.conclusion === 'failure');
+        el.innerHTML = `<div class="card" style="border-left:4px solid var(--r);padding:12px 16px"><b style="color:var(--r)">✖ Bot run #${r.run_number} ${r.conclusion}</b> after ${fmtDur(el_s / 1000)}<div class="sub">Cause: ${f ? 'failed at step “' + f.name.replace(/^Run /, '') + '”' : 'run was ' + r.conclusion + ' (see logs)'}${f && /nse_scanner/.test(f.name) ? ' — usually NSE blocked or had no data (HTTP 403/404), or workflow permission missing' : ''}${f && /Commit/.test(f.name) ? ' — set Settings → Actions → General → Workflow permissions = Read and write' : ''} · <a href="${r.html_url}" target="_blank">open logs</a></div></div>`;
+      }
+    }
+
+    let runEtag = null;
+    async function pollRun() {
+      clearTimeout(runTimer);
+      try {
+        const a = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=30`, { headers: runEtag ? { 'If-None-Match': runEtag } : {} });   // 304 replies are free (not rate-limited)
+        if (a.status === 403 || a.status === 429) {
+          const reset = +a.headers.get('x-ratelimit-reset') || 0, wait = reset ? Math.max(30, reset - Date.now() / 1000) : 600;
+          RUN = { err: `GitHub API rate limit reached (60 requests/hour per IP) — retrying automatically at ${new Date(Date.now() + wait * 1000).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST. Open GitHub → Actions for live status now` };
+          drawRun(); runTimer = setTimeout(pollRun, wait * 1000 + 2000); return
+        }
+        if (a.status === 404) throw new Error('HTTP 404 — repo is private or name wrong (' + REPO + ')');
+        let r;
+        if (a.status === 304 && RUN && RUN.run) r = RUN.run;
+        else { if (!a.ok) throw new Error('HTTP ' + a.status); runEtag = a.headers.get('etag'); const all = (await a.json()).workflow_runs; drawActions(all); r = all[0] }
+        if (!r) { RUN = { err: 'no bot run yet — push the code or click Run workflow on GitHub' }; drawRun(); runTimer = setTimeout(pollRun, 120000); return }
+        let job = RUN && RUN.job && RUN.run && RUN.run.id === r.id && r.status === 'completed' ? RUN.job : null;
+        if (!job) { try { const jr = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs`); if (jr.ok) job = (await jr.json()).jobs[0] } catch (e) { } }
+        RUN = { run: r, job, first: !!(D && D.meta && D.meta.demo) }; drawRun();
+        runTimer = setTimeout(pollRun, r.status === 'completed' ? 300000 : 30000);
+      } catch (e) { RUN = { err: String(e.message || e) }; drawRun(); runTimer = setTimeout(pollRun, 300000) }
+    }
+    setInterval(() => { if (RUN && RUN.run && RUN.run.status !== 'completed') drawRun() }, 1000);
+    if (typeof window !== 'undefined' && location.protocol.startsWith('http')) pollRun();
   </script>
 </body>
 
