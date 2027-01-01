@@ -4,6 +4,11 @@
   "today_status": "no_session",
   "run_log": [
    {
+    "time": "2027-01-02 02:19",
+    "status": "no_session",
+    "asof": "2027-01-01"
+   },
+   {
     "time": "2027-01-02 01:55",
     "status": "no_session",
     "asof": "2027-01-01"
@@ -97,15 +102,10 @@
     "time": "2026-12-23 03:10",
     "status": "not_published",
     "asof": "2026-12-22"
-   },
-   {
-    "time": "2026-12-23 02:07",
-    "status": "not_published",
-    "asof": "2026-12-22"
    }
   ],
   "asof": "2027-01-01",
-  "generated": "2027-01-02 02:03 IST",
+  "generated": "2027-01-02 02:26 IST",
   "universe": 1407,
   "advancers": 845,
   "decliners": 553,
@@ -124,16 +124,16 @@
   "size_mult": 1.0,
   "deals_used": 363,
   "sessions": 300,
-  "new_session": true,
+  "new_session": false,
   "warnings": [
+   "! BULK deals: HTTP Error 403: Forbidden",
+   "! BLOCK deals: HTTP Error 403: Forbidden",
    "! engine backtest 2026-07-20: cannot convert float NaN to integer",
    "! engine backtest 2026-07-24: cannot convert float NaN to integer",
    "! engine backtest 2026-07-30: cannot convert float NaN to integer",
    "! engine backtest 2026-08-03: cannot convert float NaN to integer",
    "! engine backtest 2026-08-07: cannot convert float NaN to integer",
-   "! engine backtest 2026-08-17: cannot convert float NaN to integer",
-   "! engine backtest 2026-08-19: cannot convert float NaN to integer",
-   "! engine backtest 2026-08-21: cannot convert float NaN to integer"
+   "! engine backtest 2026-08-17: cannot convert float NaN to integer"
   ]
  },
  "sectors": [
